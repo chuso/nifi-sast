@@ -1,0 +1,215 @@
+"""Flow model: components, Process Groups and parameters, independent of the file format."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Any
+
+from nifi_sast.source import FlowFile, JsonPath
+
+
+class ComponentKind(StrEnum):
+    PROCESSOR = "processors"
+    CONTROLLER_SERVICE = "controllerServices"
+
+
+@dataclass(frozen=True)
+class Parameter:
+    name: str
+    value: str | None
+    sensitive: bool
+    path: JsonPath
+
+
+@dataclass(frozen=True)
+class ParameterContext:
+    name: str
+    parameters: Mapping[str, Parameter]
+    inherited: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ProcessGroup:
+    identifier: str
+    name: str
+    parameter_context: str | None
+    path: JsonPath
+    parent: ProcessGroup | None = field(default=None, repr=False)
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Names of the Process Groups from the root of the flow down to this one."""
+        parent_names = self.parent.names if self.parent else ()
+        return (*parent_names, self.name)
+
+
+@dataclass(frozen=True)
+class Component:
+    """A Processor or a Controller Service."""
+
+    identifier: str
+    name: str
+    type: str
+    kind: ComponentKind
+    properties: Mapping[str, str | None]
+    group: ProcessGroup
+    path: JsonPath
+
+    @property
+    def short_type(self) -> str:
+        return self.type.rsplit(".", 1)[-1]
+
+    def property_path(self, name: str) -> JsonPath:
+        return (*self.path, "properties", name)
+
+
+@dataclass(frozen=True)
+class ResolvedValue:
+    """A property value with its parameter references replaced.
+
+    ``text`` is ``None`` when a referenced parameter has no known value (see ADR 0004).
+    """
+
+    text: str | None
+    parameters: tuple[Parameter, ...]
+
+
+@dataclass(frozen=True)
+class Flow:
+    file: FlowFile
+    root: ProcessGroup
+    components: Sequence[Component]
+    parameter_contexts: Mapping[str, ParameterContext]
+
+    @property
+    def processors(self) -> list[Component]:
+        return [c for c in self.components if c.kind is ComponentKind.PROCESSOR]
+
+    def resolve(self, component: Component, property_name: str) -> ResolvedValue | None:
+        """Value of a property with parameters resolved, or ``None`` if it is not set."""
+        raw = component.properties.get(property_name)
+        if raw is None:
+            return None
+        text: list[str] = []
+        parameters: list[Parameter] = []
+        known = True
+        for literal, reference in _parse_parameter_references(raw):
+            text.append(literal)
+            if reference is None:
+                continue
+            parameter = self._lookup(component.group.parameter_context, reference)
+            if parameter is None or parameter.value is None:
+                known = False
+            else:
+                text.append(parameter.value)
+            if parameter is not None:
+                parameters.append(parameter)
+        return ResolvedValue("".join(text) if known else None, tuple(parameters))
+
+    def _lookup(self, context_name: str | None, parameter_name: str) -> Parameter | None:
+        """Find a parameter as NiFi does: own parameters first, then inherited contexts in order."""
+        visited: set[str] = set()
+
+        def search(name: str | None) -> Parameter | None:
+            if name is None or name in visited or name not in self.parameter_contexts:
+                return None
+            visited.add(name)
+            context = self.parameter_contexts[name]
+            if parameter_name in context.parameters:
+                return context.parameters[parameter_name]
+            for inherited in context.inherited:
+                found = search(inherited)
+                if found is not None:
+                    return found
+            return None
+
+        return search(context_name)
+
+
+def _parse_parameter_references(value: str) -> Iterator[tuple[str, str | None]]:
+    """Split a value into (literal text, parameter name or None) pairs.
+
+    ``#{name}`` and ``#{'quoted name'}`` are references. A run of ``#`` before ``{`` is an escape:
+    each pair produces a literal ``#`` and an odd run ends in a reference, as in NiFi.
+    """
+    literal: list[str] = []
+    position = 0
+    while position < len(value):
+        if value[position] != "#":
+            literal.append(value[position])
+            position += 1
+            continue
+        run_end = position
+        while run_end < len(value) and value[run_end] == "#":
+            run_end += 1
+        hashes = run_end - position
+        closing = value.find("}", run_end)
+        if run_end >= len(value) or value[run_end] != "{" or closing == -1:
+            literal.append("#" * hashes)
+            position = run_end
+            continue
+        literal.append("#" * (hashes // 2))
+        if hashes % 2 == 0:
+            position = run_end
+            continue
+        yield "".join(literal), value[run_end + 1 : closing].strip("'")
+        literal = []
+        position = closing + 1
+    yield "".join(literal), None
+
+
+def build_flow(flow_file: FlowFile) -> Flow:
+    components: list[Component] = []
+    root = _build_group(flow_file.data["flowContents"], ("flowContents",), None, components)
+    contexts = {
+        name: _build_context(name, raw)
+        for name, raw in (flow_file.data.get("parameterContexts") or {}).items()
+    }
+    return Flow(file=flow_file, root=root, components=components, parameter_contexts=contexts)
+
+
+def _build_group(
+    raw: Mapping[str, Any], path: JsonPath, parent: ProcessGroup | None, out: list[Component]
+) -> ProcessGroup:
+    group = ProcessGroup(
+        identifier=raw.get("identifier", ""),
+        name=raw.get("name", ""),
+        parameter_context=raw.get("parameterContextName"),
+        path=path,
+        parent=parent,
+    )
+    for kind in ComponentKind:
+        for position, component in enumerate(raw.get(kind.value) or []):
+            out.append(
+                Component(
+                    identifier=component.get("identifier", ""),
+                    name=component.get("name", ""),
+                    type=component.get("type", ""),
+                    kind=kind,
+                    properties=component.get("properties") or {},
+                    group=group,
+                    path=(*path, kind.value, position),
+                )
+            )
+    for position, child in enumerate(raw.get("processGroups") or []):
+        _build_group(child, (*path, "processGroups", position), group, out)
+    return group
+
+
+def _build_context(name: str, raw: Mapping[str, Any]) -> ParameterContext:
+    parameters = {
+        parameter["name"]: Parameter(
+            name=parameter["name"],
+            value=parameter.get("value"),
+            sensitive=bool(parameter.get("sensitive", False)),
+            path=("parameterContexts", name, "parameters", position),
+        )
+        for position, parameter in enumerate(raw.get("parameters") or [])
+    }
+    inherited = tuple(
+        reference if isinstance(reference, str) else reference.get("name", "")
+        for reference in raw.get("inheritedParameterContexts") or []
+    )
+    return ParameterContext(name=name, parameters=parameters, inherited=inherited)

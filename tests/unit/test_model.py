@@ -1,0 +1,177 @@
+from pathlib import Path
+
+from nifi_sast.model import ComponentKind, build_flow
+from nifi_sast.source import load_flow_file
+from tests.unit.flow_builders import context, flow_file, group, processor
+
+FLOWS = Path(__file__).parents[1] / "flows"
+
+
+class TestStructure:
+    def test_collects_processors_from_nested_groups(self) -> None:
+        root = group("Root", [processor("A")], groups=[group("Child", [processor("B")])])
+
+        flow = build_flow(flow_file(root))
+
+        assert [p.name for p in flow.processors] == ["A", "B"]
+
+    def test_keeps_the_path_of_groups_that_contain_a_component(self) -> None:
+        root = group("Root", groups=[group("Orders", groups=[group("Notify", [processor("A")])])])
+
+        (component,) = build_flow(flow_file(root)).processors
+
+        assert component.group.names == ("Root", "Orders", "Notify")
+
+    def test_collects_controller_services(self) -> None:
+        service = processor("Pool", type_="org.apache.nifi.dbcp.DBCPConnectionPool")
+        service["componentType"] = "CONTROLLER_SERVICE"
+        root = group("Root", controller_services=[service])
+
+        (component,) = build_flow(flow_file(root)).components
+
+        assert component.kind is ComponentKind.CONTROLLER_SERVICE
+        assert component.short_type == "DBCPConnectionPool"
+
+    def test_component_knows_the_json_path_of_its_properties(self) -> None:
+        root = group("Root", groups=[group("Child", [processor("A")])])
+
+        (component,) = build_flow(flow_file(root)).processors
+
+        assert component.property_path("HTTP URL") == (
+            "flowContents",
+            "processGroups",
+            0,
+            "processors",
+            0,
+            "properties",
+            "HTTP URL",
+        )
+
+    def test_reads_git_registry_snapshots(self) -> None:
+        flow = build_flow(load_flow_file(FLOWS / "ENC-01" / "git-http-url-literal.json"))
+
+        (component,) = flow.processors
+        assert component.name == "Check stock"
+        assert component.short_type == "InvokeHTTP"
+
+
+class TestPropertyResolution:
+    def test_property_without_parameters(self) -> None:
+        root = group("Root", [processor("A", {"HTTP URL": "http://x"})])
+        flow = build_flow(flow_file(root))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text == "http://x"
+        assert value.parameters == ()
+
+    def test_missing_and_null_properties_are_not_set(self) -> None:
+        root = group("Root", [processor("A", {"SSL Context Service": None})])
+        flow = build_flow(flow_file(root))
+
+        assert flow.resolve(flow.processors[0], "SSL Context Service") is None
+        assert flow.resolve(flow.processors[0], "HTTP URL") is None
+
+    def test_replaces_a_whole_value_parameter(self) -> None:
+        root = group("Root", [processor("A", {"HTTP URL": "#{url}"})], parameter_context="Ctx")
+        flow = build_flow(flow_file(root, [context("Ctx", {"url": "http://erp"})]))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text == "http://erp"
+        assert [p.name for p in value.parameters] == ["url"]
+
+    def test_replaces_a_partial_parameter(self) -> None:
+        root = group(
+            "Root", [processor("A", {"HTTP URL": "#{base}/stock?q=#{q}"})], parameter_context="Ctx"
+        )
+        flow = build_flow(flow_file(root, [context("Ctx", {"base": "http://w/api", "q": "1"})]))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text == "http://w/api/stock?q=1"
+
+    def test_supports_quoted_parameter_names(self) -> None:
+        root = group(
+            "Root", [processor("A", {"HTTP URL": "#{'base url'}/x"})], parameter_context="Ctx"
+        )
+        flow = build_flow(flow_file(root, [context("Ctx", {"base url": "http://w"})]))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text == "http://w/x"
+
+    def test_escaped_references_are_literal(self) -> None:
+        root = group("Root", [processor("A", {"X": "##{url} and ###{url}"})], parameter_context="C")
+        flow = build_flow(flow_file(root, [context("C", {"url": "v"})]))
+
+        value = flow.resolve(flow.processors[0], "X")
+
+        assert value is not None
+        assert value.text == "#{url} and #v"
+
+    def test_parameter_without_value_makes_the_value_unknown(self) -> None:
+        root = group("Root", [processor("A", {"HTTP URL": "#{url}/x"})], parameter_context="Ctx")
+        flow = build_flow(flow_file(root, [context("Ctx", {"url": None})]))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text is None
+
+    def test_group_without_context_makes_the_value_unknown(self) -> None:
+        root = group("Root", [processor("A", {"HTTP URL": "#{url}"})])
+        flow = build_flow(flow_file(root, [context("Ctx", {"url": "http://x"})]))
+
+        value = flow.resolve(flow.processors[0], "HTTP URL")
+
+        assert value is not None
+        assert value.text is None
+
+    def test_child_groups_use_their_own_context(self) -> None:
+        child = group("Child", [processor("A", {"U": "#{url}"})], parameter_context="Child ctx")
+        root = group("Root", groups=[child], parameter_context="Root ctx")
+        contexts = [context("Root ctx", {"url": "root"}), context("Child ctx", {"url": "child"})]
+        flow = build_flow(flow_file(root, contexts))
+
+        value = flow.resolve(flow.processors[0], "U")
+
+        assert value is not None
+        assert value.text == "child"
+
+    def test_own_parameters_take_precedence_over_inherited_ones(self) -> None:
+        root = group("Root", [processor("A", {"U": "#{a}-#{b}-#{c}"})], parameter_context="Own")
+        contexts = [
+            context("Own", {"a": "own"}, inherited=["First", "Second"]),
+            context("First", {"a": "first", "b": "first"}),
+            context("Second", {"b": "second", "c": "second"}),
+        ]
+        flow = build_flow(flow_file(root, contexts))
+
+        value = flow.resolve(flow.processors[0], "U")
+
+        assert value is not None
+        assert value.text == "own-first-second"
+
+    def test_inheritance_cycles_do_not_loop(self) -> None:
+        root = group("Root", [processor("A", {"U": "#{missing}"})], parameter_context="A")
+        contexts = [context("A", {}, inherited=["B"]), context("B", {}, inherited=["A"])]
+        flow = build_flow(flow_file(root, contexts))
+
+        value = flow.resolve(flow.processors[0], "U")
+
+        assert value is not None
+        assert value.text is None
+
+    def test_parameter_knows_its_json_path(self) -> None:
+        root = group("Root", [processor("A", {"U": "#{url}"})], parameter_context="Ctx")
+        flow = build_flow(flow_file(root, [context("Ctx", {"other": "o", "url": "u"})]))
+
+        value = flow.resolve(flow.processors[0], "U")
+
+        assert value is not None
+        assert value.parameters[0].path == ("parameterContexts", "Ctx", "parameters", 1)
