@@ -82,5 +82,9 @@ def main(  # noqa: PLR0913, PLR0917 - Typer maps one parameter to each option
     if output is None:
         typer.echo(rendered, nl=False)
     else:
-        output.write_text(rendered, encoding="utf-8")
+        try:
+            output.write_text(rendered, encoding="utf-8")
+        except OSError as error:
+            typer.echo(f"error: {output}: cannot be written: {error}", err=True)
+            raise typer.Exit(EXIT_ERROR) from error
     raise typer.Exit(report.exit_code)

@@ -48,23 +48,18 @@ def discover_flow_files(paths: Iterable[Path]) -> list[Path]:
 
     Hidden directories are skipped, as NiFi's Git registry clients do by default (ADR 0006).
     """
-    files: list[Path] = []
+    files: dict[Path, None] = {}  # ordered set: a file found twice is analysed once
     for path in paths:
         if path.is_dir():
-            files.extend(
-                sorted(
-                    candidate
-                    for candidate in path.rglob("*.json")
-                    if not any(
-                        part.startswith(".") for part in candidate.relative_to(path).parts[:-1]
-                    )
-                )
-            )
+            for candidate in sorted(path.rglob("*.json")):
+                directories = candidate.relative_to(path).parts[:-1]
+                if not any(part.startswith(".") for part in directories):
+                    files[candidate] = None
         elif path.exists():
-            files.append(path)
+            files[path] = None
         else:
             raise NifiSastError(f"{path}: does not exist")
-    return files
+    return list(files)
 
 
 def scan(

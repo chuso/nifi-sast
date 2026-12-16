@@ -11,7 +11,11 @@ from nifi_sast.knowledge import load_knowledge
 class TestSeverity:
     def test_orders_from_note_to_error(self) -> None:
         assert Severity.NOTE < Severity.WARNING < Severity.ERROR
-        assert not Severity.ERROR < Severity.NOTE
+        assert Severity.ERROR > Severity.WARNING > Severity.NOTE
+        assert Severity.WARNING >= Severity.NOTE
+        assert Severity.WARNING <= Severity.ERROR
+        assert not Severity.WARNING > Severity.ERROR
+        assert max(Severity) is Severity.ERROR
 
     def test_values_are_sarif_levels(self) -> None:
         assert [s.value for s in Severity] == ["note", "warning", "error"]

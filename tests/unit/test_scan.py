@@ -31,6 +31,11 @@ class TestDiscovery:
 
         assert discover_flow_files([tmp_path]) == []
 
+    def test_files_found_twice_are_analysed_once(self) -> None:
+        path = ENC01 / "http-url-literal.json"
+
+        assert discover_flow_files([path, ENC01, path]).count(path) == 1
+
     def test_missing_path_is_an_error(self, tmp_path: Path) -> None:
         with pytest.raises(NifiSastError, match="does not exist"):
             discover_flow_files([tmp_path / "missing"])

@@ -104,3 +104,12 @@ def test_prints_version() -> None:
 
     assert result.exit_code == 0
     assert result.stdout.strip() == f"nifi-sast {__version__}"
+
+
+def test_unwritable_output_exits_with_two(tmp_path: Path) -> None:
+    output = tmp_path / "missing-directory" / "results.sarif"
+
+    result = runner.invoke(app, ["--output", str(output), str(ENC01)])
+
+    assert result.exit_code == 2
+    assert "results.sarif" in result.stderr
