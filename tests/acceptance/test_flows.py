@@ -1,0 +1,46 @@
+"""Acceptance tests: every test flow produces exactly the findings declared in expected.yml."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from nifi_sast.config import Config
+from nifi_sast.scan import scan
+
+FLOWS = Path(__file__).parents[1] / "flows"
+
+
+def _cases() -> list[Any]:
+    cases = []
+    for expected_file in sorted(FLOWS.glob("*/expected.yml")):
+        expected = yaml.safe_load(expected_file.read_text(encoding="utf-8"))["cases"]
+        for name, findings in expected.items():
+            flow = expected_file.parent / f"{name}.json"
+            cases.append(pytest.param(flow, findings or [], id=f"{flow.parent.name}/{name}"))
+    return cases
+
+
+@pytest.mark.parametrize(("flow", "expected"), _cases())
+def test_flow_produces_expected_findings(flow: Path, expected: list[dict[str, str]]) -> None:
+    report = scan([flow], Config())
+
+    actual = [
+        {
+            "rule": result.finding.rule_id,
+            "component": result.finding.component.name,
+            "property": result.finding.property_name,
+        }
+        for result in report.results
+    ]
+    assert sorted(actual, key=str) == sorted(expected, key=str)
+
+
+@pytest.mark.parametrize("directory", sorted(p.parent for p in FLOWS.glob("*/expected.yml")))
+def test_every_flow_has_an_expected_result(directory: Path) -> None:
+    expected = yaml.safe_load((directory / "expected.yml").read_text(encoding="utf-8"))["cases"]
+
+    assert sorted(expected) == sorted(p.stem for p in directory.glob("*.json"))

@@ -50,6 +50,7 @@ ignore = [
 
 [tool.mypy]
 strict = true
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 files = ["src", "tests"]
 
