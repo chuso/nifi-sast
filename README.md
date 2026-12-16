@@ -6,6 +6,108 @@ definitions.
 `nifi-sast` reads the JSON files that describe NiFi flows, either downloaded from NiFi with
 *Download flow definition* or versioned in Git by a NiFi flow registry client, and reports
 security issues such as unencrypted connections. It is meant to run in CI on every pull request
-that changes a flow, and locally before opening one.
+that changes a flow, and locally before opening one. It understands NiFi: it resolves parameters,
+including inherited parameter contexts and partial references such as `#{base_url}/stock`, and
+reports the line of the affected property so that review tools show it next to the change.
 
-> Work in progress.
+> Work in progress: the first rule is available and more are being added.
+
+## Rules
+
+| Rule | Detects | Severity | CWE |
+|---|---|---|---|
+| ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
+
+## Usage
+
+```console
+$ nifi-sast flows/
+flows/orders/notify.json:69: warning ENC-01 InvokeHTTP 'Check stock' connects to http://warehouse.example.invalid/api/stock without encryption
+  Process Group: Orders / Notifications
+  Value of parameter 'warehouse_base_url': flows/orders/notify.json:365
+1 finding in 3 files.
+```
+
+Paths can be flow files or directories; directories contribute every `.json` file outside hidden
+directories, and a file that is not a NiFi flow is an error.
+
+| Option | Description |
+|---|---|
+| `-f`, `--format text\|sarif` | Report format (default `text`) |
+| `-o`, `--output FILE` | Write the report to a file instead of stdout |
+| `--fail-on note\|warning\|error` | Lowest severity that fails the analysis |
+| `--config FILE` | Configuration file (default `.nifi-sast.yml` if it exists) |
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | No finding at or above the severity threshold |
+| 1 | At least one finding at or above the threshold |
+| 2 | The analysis could not be completed (invalid arguments, configuration or flow file) |
+
+### Configuration
+
+`.nifi-sast.yml` in the working directory, or the file given with `--config`:
+
+```yaml
+# Lowest severity that fails the analysis: note, warning (default) or error.
+fail-on: warning
+
+# Findings that have been reviewed and accepted. They are not reported in text and are marked as
+# suppressed in SARIF.
+silence:
+  - rule: ENC-01
+    component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf  # identifier of the Processor
+    reason: Legacy endpoint only reachable inside the internal network
+```
+
+Parameter values that are not in the flow file, such as sensitive parameters or values removed by
+the Git registry client, are not checked: they belong to each environment's configuration.
+
+## Installation
+
+With [uv](https://docs.astral.sh/uv/):
+
+```console
+uv tool install git+https://github.com/chuso/nifi-sast
+```
+
+Or build the Docker image, which runs on the files mounted at `/src`:
+
+```console
+docker build -t nifi-sast .
+docker run --rm -v "$PWD:/src:ro" nifi-sast flows/
+```
+
+### GitHub Actions
+
+```yaml
+- uses: actions/checkout@v7
+- uses: astral-sh/setup-uv@v10.4.2
+- run: uvx --from git+https://github.com/chuso/nifi-sast nifi-sast --format sarif -o nifi-sast.sarif flows/
+- uses: github/codeql-action/upload-sarif@v4
+  if: always()
+  with:
+    sarif_file: nifi-sast.sarif
+```
+
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```console
+uv sync
+uv run pytest --cov      # unit and acceptance tests, with coverage
+uv run ruff check .      # lint
+uv run ruff format .     # format
+uv run mypy              # type check
+```
+
+Each rule is specified by test flows exported from a real NiFi instance and the findings they must
+produce, under [`tests/flows`](tests/flows). Design decisions are recorded in
+[`docs/adr`](docs/adr).
+
+## License
+
+[Apache License 2.0](LICENSE).
