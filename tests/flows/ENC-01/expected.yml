@@ -1,0 +1,29 @@
+# Expected findings for each ENC-01 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  http-url-literal:
+    - rule: ENC-01
+      component: Notify logistics
+      property: HTTP URL
+  http-url-parameter:
+    - rule: ENC-01
+      component: Notify ERP
+      property: HTTP URL
+  http-url-partial-parameter:
+    - rule: ENC-01
+      component: Check stock
+      property: HTTP URL
+  control-https-url-literal: []
+  control-https-url-parameter: []
+  git-http-url-literal:
+    - rule: ENC-01
+      component: Check stock
+      property: HTTP URL
+  git-http-url-partial-parameter:
+    - rule: ENC-01
+      component: Check stock
+      property: HTTP URL
+  # Parameter values are not stored in Git (Parameter Context Values = Remove), so the URL
+  # cannot be checked: the value belongs to each environment, not to the flow.
+  git-http-url-partial-parameter-values-removed: []
+  git-control-https-url-literal: []
