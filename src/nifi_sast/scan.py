@@ -30,6 +30,8 @@ class Result:
 @dataclass(frozen=True)
 class ScanReport:
     files: Sequence[Path]
+    rules: Sequence[RuleMetadata]
+    """Every rule that was run, whether or not it produced results."""
     results: Sequence[Result]
     fail_on: Severity
 
@@ -81,7 +83,12 @@ def scan(
                 results.append(
                     Result(finding, catalog.get(finding.rule_id), _silence_for(finding, config))
                 )
-    return ScanReport(files=files, results=results, fail_on=config.fail_on)
+    return ScanReport(
+        files=files,
+        rules=[catalog.get(rule.rule_id) for rule in rules],
+        results=results,
+        fail_on=config.fail_on,
+    )
 
 
 def _silence_for(finding: Finding, config: Config) -> Silence | None:

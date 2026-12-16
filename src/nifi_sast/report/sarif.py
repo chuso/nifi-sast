@@ -6,10 +6,9 @@ from pathlib import Path
 from typing import Any
 
 from nifi_sast import __version__
-from nifi_sast.catalog import RuleMetadata, load_catalog
+from nifi_sast.catalog import RuleMetadata
 from nifi_sast.findings import Location, Severity
 from nifi_sast.report import relative_to_base
-from nifi_sast.rules import RULES
 from nifi_sast.scan import Result, ScanReport
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -21,8 +20,7 @@ SECURITY_SEVERITY = {Severity.NOTE: "3.0", Severity.WARNING: "5.5", Severity.ERR
 
 
 def render_sarif(report: ScanReport, *, base: Path) -> dict[str, Any]:
-    catalog = load_catalog()
-    rules = [catalog.get(rule.rule_id) for rule in RULES]
+    rules = list(report.rules)
     rule_index = {rule.id: position for position, rule in enumerate(rules)}
     return {
         "$schema": SARIF_SCHEMA,
