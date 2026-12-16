@@ -1,0 +1,68 @@
+"""Helpers to build small flow documents for unit tests."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from nifi_sast.source import FlowFile, LineIndex
+
+INVOKE_HTTP = "org.apache.nifi.processors.standard.InvokeHTTP"
+
+
+def processor(
+    name: str,
+    properties: dict[str, str | None] | None = None,
+    type_: str = INVOKE_HTTP,
+    identifier: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "identifier": identifier or f"id-{name}",
+        "name": name,
+        "type": type_,
+        "properties": properties or {},
+        "componentType": "PROCESSOR",
+    }
+
+
+def group(
+    name: str,
+    processors: list[dict[str, Any]] | None = None,
+    groups: list[dict[str, Any]] | None = None,
+    parameter_context: str | None = None,
+    controller_services: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    return {
+        "identifier": f"id-{name}",
+        "name": name,
+        "processors": processors or [],
+        "processGroups": groups or [],
+        "controllerServices": controller_services or [],
+        "parameterContextName": parameter_context,
+        "componentType": "PROCESS_GROUP",
+    }
+
+
+def context(
+    name: str, parameters: dict[str, str | None], inherited: list[str] | None = None
+) -> dict[str, Any]:
+    return {
+        "name": name,
+        "parameters": [
+            {"name": key, "sensitive": False, "provided": False}
+            | ({"value": value} if value is not None else {})
+            for key, value in parameters.items()
+        ],
+        "inheritedParameterContexts": inherited or [],
+        "componentType": "PARAMETER_CONTEXT",
+    }
+
+
+def flow_file(root: dict[str, Any], contexts: list[dict[str, Any]] | None = None) -> FlowFile:
+    data = {
+        "flowContents": root,
+        "parameterContexts": {ctx["name"]: ctx for ctx in contexts or []},
+    }
+    text = json.dumps(data, indent=2)
+    return FlowFile(path=Path("flow.json"), data=data, lines=LineIndex.from_text(text))

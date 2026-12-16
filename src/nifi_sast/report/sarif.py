@@ -1,0 +1,108 @@
+"""SARIF 2.1.0 report, the format GitHub code scanning and other platforms read."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from nifi_sast import __version__
+from nifi_sast.catalog import RuleMetadata
+from nifi_sast.findings import Location, Severity
+from nifi_sast.report import relative_to_base
+from nifi_sast.scan import Result, ScanReport
+
+SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+INFORMATION_URI = "https://github.com/chuso/nifi-sast"
+SOURCE_ROOT = "%SRCROOT%"
+
+# GitHub groups security alerts by this score: low < 4, medium < 7, high < 9, critical.
+SECURITY_SEVERITY = {Severity.NOTE: "3.0", Severity.WARNING: "5.5", Severity.ERROR: "8.0"}
+
+
+def render_sarif(report: ScanReport, *, base: Path) -> dict[str, Any]:
+    rules = list(report.rules)
+    rule_index = {rule.id: position for position, rule in enumerate(rules)}
+    return {
+        "$schema": SARIF_SCHEMA,
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "nifi-sast",
+                        "version": __version__,
+                        "informationUri": INFORMATION_URI,
+                        "rules": [_rule(rule) for rule in rules],
+                    }
+                },
+                "originalUriBaseIds": {SOURCE_ROOT: {"uri": base.resolve().as_uri() + "/"}},
+                "results": [
+                    _result(result, rule_index[result.rule.id], base) for result in report.results
+                ],
+            }
+        ],
+    }
+
+
+def _rule(rule: RuleMetadata) -> dict[str, Any]:
+    return {
+        "id": rule.id,
+        "name": rule.name,
+        "shortDescription": {"text": rule.title},
+        "fullDescription": {"text": rule.description},
+        "help": {"text": rule.remediation},
+        "defaultConfiguration": {"level": rule.severity.value},
+        "properties": {
+            "tags": ["security", f"external/cwe/cwe-{rule.cwe}"],
+            "security-severity": SECURITY_SEVERITY[rule.severity],
+        },
+    }
+
+
+def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
+    finding = result.finding
+    component = finding.component
+    sarif: dict[str, Any] = {
+        "ruleId": finding.rule_id,
+        "ruleIndex": rule_index,
+        "level": result.rule.severity.value,
+        "message": {"text": finding.message},
+        "locations": [
+            {
+                "physicalLocation": _physical_location(finding.location, base),
+                "logicalLocations": [
+                    {
+                        "name": component.name,
+                        "fullyQualifiedName": "/".join((*component.group.names, component.name)),
+                        "kind": "member",
+                    }
+                ],
+            }
+        ],
+        "partialFingerprints": {
+            "nifiComponent/v1": (
+                f"{finding.rule_id}:{component.identifier}:{finding.property_name or ''}"
+            )
+        },
+    }
+    if finding.related_locations:
+        sarif["relatedLocations"] = [
+            {
+                "id": position,
+                "physicalLocation": _physical_location(related, base),
+                "message": {"text": related.description},
+            }
+            for position, related in enumerate(finding.related_locations)
+        ]
+    if result.silenced_by is not None:
+        sarif["suppressions"] = [{"kind": "external", "justification": result.silenced_by.reason}]
+    return sarif
+
+
+def _physical_location(location: Location, base: Path) -> dict[str, Any]:
+    relative = relative_to_base(location.file, base)
+    if relative is None:
+        artifact = {"uri": location.file.resolve().as_uri()}
+    else:
+        artifact = {"uri": relative, "uriBaseId": SOURCE_ROOT}
+    return {"artifactLocation": artifact, "region": {"startLine": location.line}}

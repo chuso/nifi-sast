@@ -1,0 +1,89 @@
+from pathlib import Path
+
+import pytest
+
+from nifi_sast.config import Config, Silence
+from nifi_sast.errors import InvalidFlowFileError, NifiSastError
+from nifi_sast.findings import Severity
+from nifi_sast.scan import discover_flow_files, scan
+
+ENC01 = Path(__file__).parents[1] / "flows" / "ENC-01"
+NOTIFY_LOGISTICS = "ae69194f-4d3f-3d76-b681-b4ebffa3fbfd"
+
+
+class TestDiscovery:
+    def test_files_are_taken_as_given(self) -> None:
+        path = ENC01 / "http-url-literal.json"
+
+        assert discover_flow_files([path]) == [path]
+
+    def test_directories_contribute_their_json_files_recursively(self, tmp_path: Path) -> None:
+        (tmp_path / "bucket").mkdir()
+        (tmp_path / "bucket" / "b.json").write_text("{}", encoding="utf-8")
+        (tmp_path / "a.json").write_text("{}", encoding="utf-8")
+        (tmp_path / "notes.md").write_text("", encoding="utf-8")
+
+        assert discover_flow_files([tmp_path]) == [tmp_path / "a.json", tmp_path / "bucket/b.json"]
+
+    def test_hidden_directories_are_skipped(self, tmp_path: Path) -> None:
+        (tmp_path / ".github").mkdir()
+        (tmp_path / ".github" / "x.json").write_text("{}", encoding="utf-8")
+
+        assert discover_flow_files([tmp_path]) == []
+
+    def test_files_found_twice_are_analysed_once(self) -> None:
+        path = ENC01 / "http-url-literal.json"
+
+        assert discover_flow_files([path, ENC01, path]).count(path) == 1
+
+    def test_missing_path_is_an_error(self, tmp_path: Path) -> None:
+        with pytest.raises(NifiSastError, match="does not exist"):
+            discover_flow_files([tmp_path / "missing"])
+
+
+class TestScan:
+    def test_reports_findings_with_their_rule_metadata(self) -> None:
+        report = scan([ENC01 / "http-url-literal.json"], Config())
+
+        (result,) = report.results
+        assert result.rule.id == "ENC-01"
+        assert result.rule.severity is Severity.WARNING
+        assert result.silenced_by is None
+
+    def test_json_that_is_not_a_flow_is_an_error(self, tmp_path: Path) -> None:
+        (tmp_path / "package.json").write_text('{"name": "x"}', encoding="utf-8")
+
+        with pytest.raises(InvalidFlowFileError):
+            scan([tmp_path], Config())
+
+    def test_silenced_findings_are_kept_but_marked(self) -> None:
+        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Internal network")
+        report = scan([ENC01 / "http-url-literal.json"], Config(silence=[silence]))
+
+        (result,) = report.results
+        assert result.silenced_by == silence
+        assert report.active_results == []
+
+    def test_silence_requires_rule_and_component_to_match(self) -> None:
+        silence = Silence(rule="ENC-99", component=NOTIFY_LOGISTICS, reason="Other rule")
+        report = scan([ENC01 / "http-url-literal.json"], Config(silence=[silence]))
+
+        assert len(report.active_results) == 1
+
+
+class TestExitCode:
+    def test_zero_without_findings(self) -> None:
+        assert scan([ENC01 / "control-https-url-literal.json"], Config()).exit_code == 0
+
+    def test_one_with_a_finding_at_the_default_threshold(self) -> None:
+        assert scan([ENC01 / "http-url-literal.json"], Config()).exit_code == 1
+
+    def test_zero_when_findings_are_below_the_threshold(self) -> None:
+        config = Config(fail_on=Severity.ERROR)
+
+        assert scan([ENC01 / "http-url-literal.json"], config).exit_code == 0
+
+    def test_zero_when_findings_are_silenced(self) -> None:
+        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Accepted")
+
+        assert scan([ENC01 / "http-url-literal.json"], Config(silence=[silence])).exit_code == 0

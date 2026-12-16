@@ -1,0 +1,13 @@
+# Architecture decision records
+
+Each record describes one significant decision: its context, the decision and its consequences.
+Records are never rewritten; a later record supersedes an earlier one when a decision changes.
+
+| # | Decision |
+|---|---|
+| [0001](0001-python-toolchain.md) | Python 3.12+ with uv, Ruff, mypy and pytest |
+| [0002](0002-json-line-positions.md) | Read values with `json` and line positions with tree-sitter |
+| [0003](0003-nifi-knowledge-as-data.md) | NiFi knowledge and rule metadata as data, rule logic as code |
+| [0004](0004-unknown-parameter-values.md) | Parameters without a value are unknown and never reported |
+| [0005](0005-exit-codes.md) | Exit codes 0, 1 and 2 |
+| [0006](0006-input-files.md) | Supported input files and what is not a flow |
