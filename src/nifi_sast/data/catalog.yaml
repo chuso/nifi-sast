@@ -1,0 +1,14 @@
+# Rule catalog. Each rule has an identifier, a SARIF-friendly name, a title, a severity
+# (note, warning or error, the SARIF levels), a CWE weakness and the texts shown to users.
+rules:
+  - id: ENC-01
+    name: plaintext-http-url
+    title: "http:// URL in a client Processor"
+    severity: warning
+    cwe: 319
+    description: >-
+      The Processor sends data over HTTP without encryption. The data, and any credentials sent
+      with it, can be read or modified on the network.
+    remediation: >-
+      Use an https:// URL. If the server uses a certificate signed by a private authority,
+      configure an SSL Context Service that trusts it.
