@@ -174,7 +174,7 @@ class TestPropertyResolution:
         value = flow.resolve(flow.processors[0], "U")
 
         assert value is not None
-        assert value.parameters[0].path == ("parameterContexts", "Ctx", "parameters", 1)
+        assert value.parameters[0].path == ("parameterContexts", "Ctx", "parameters", 1, "value")
 
 
 def test_hashes_that_do_not_open_a_reference_are_literal() -> None:

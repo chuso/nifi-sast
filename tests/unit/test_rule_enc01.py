@@ -57,6 +57,6 @@ def test_finding_points_to_the_property_and_to_the_parameter() -> None:
         ("flowContents", "processors", 0, "properties", "HTTP URL")
     )
     (related,) = finding.related_locations
-    assert related.line == file.lines.line_of(("parameterContexts", "C", "parameters", 0))
+    assert related.line == file.lines.line_of(("parameterContexts", "C", "parameters", 0, "value"))
     assert "base" in related.description
     assert "http://w/api/stock" in finding.message

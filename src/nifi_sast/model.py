@@ -204,7 +204,7 @@ def _build_context(name: str, raw: Mapping[str, Any]) -> ParameterContext:
             name=parameter["name"],
             value=parameter.get("value"),
             sensitive=bool(parameter.get("sensitive", False)),
-            path=("parameterContexts", name, "parameters", position),
+            path=("parameterContexts", name, "parameters", position, "value"),
         )
         for position, parameter in enumerate(raw.get("parameters") or [])
     }
