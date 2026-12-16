@@ -175,3 +175,13 @@ class TestPropertyResolution:
 
         assert value is not None
         assert value.parameters[0].path == ("parameterContexts", "Ctx", "parameters", 1)
+
+
+def test_hashes_that_do_not_open_a_reference_are_literal() -> None:
+    root = group("Root", [processor("A", {"X": "a#b ## #{unclosed"})], parameter_context="C")
+    flow = build_flow(flow_file(root, [context("C", {})]))
+
+    value = flow.resolve(flow.processors[0], "X")
+
+    assert value is not None
+    assert value.text == "a#b ## #{unclosed"
