@@ -3,22 +3,45 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from nifi_sast._data import StrictModel, load_yaml_model
 from nifi_sast.errors import ConfigurationError
-from nifi_sast.findings import Severity
+from nifi_sast.findings import Finding, Severity
+from nifi_sast.model import Component
 
 DEFAULT_CONFIG_FILE = Path(".nifi-sast.yml")
 
 
 class Silence(StrictModel):
-    """A finding that has been reviewed and accepted."""
+    """A finding that has been reviewed and accepted, about a component or about a parameter."""
 
     rule: str
-    component: str = Field(description="Identifier of the Processor or Controller Service")
+    component: str | None = Field(
+        default=None, description="Identifier of the Processor or Controller Service"
+    )
+    parameter_context: str | None = Field(default=None, alias="parameter-context")
+    parameter: str | None = None
     reason: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _has_one_subject(self) -> Self:
+        parameter_fields = [self.parameter_context is not None, self.parameter is not None]
+        is_component = self.component is not None and not any(parameter_fields)
+        is_parameter = self.component is None and all(parameter_fields)
+        if not (is_component or is_parameter):
+            raise ValueError("needs either 'component' or both 'parameter-context' and 'parameter'")
+        return self
+
+    def covers(self, finding: Finding) -> bool:
+        if self.rule != finding.rule_id:
+            return False
+        subject = finding.subject
+        if isinstance(subject, Component):
+            return self.component == subject.identifier
+        return (self.parameter_context, self.parameter) == (subject.context, subject.name)
 
 
 class Config(StrictModel):

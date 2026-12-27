@@ -16,7 +16,7 @@ KNOWLEDGE = knowledge(client_url_properties={INVOKE_HTTP: ["HTTP URL"]})
 
 def check(root: dict[str, Any], contexts: list[dict[str, Any]] | None = None) -> list[str]:
     flow = build_flow(flow_file(root, contexts))
-    return [f.component.name for f in PlaintextHttpUrl().check(flow, KNOWLEDGE)]
+    return [f.subject.name for f in PlaintextHttpUrl().check(flow, KNOWLEDGE)]
 
 
 def test_reports_literal_http_url() -> None:

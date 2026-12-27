@@ -176,6 +176,16 @@ class TestPropertyResolution:
         assert value is not None
         assert value.parameters[0].path == ("parameterContexts", "Ctx", "parameters", 1, "value")
 
+    def test_parameter_knows_its_context(self) -> None:
+        root = group("Root", [processor("A", {"U": "#{url}"})], parameter_context="Child")
+        contexts = [context("Child", {}, inherited=["Base"]), context("Base", {"url": "u"})]
+        flow = build_flow(flow_file(root, contexts))
+
+        value = flow.resolve(flow.processors[0], "U")
+
+        assert value is not None
+        assert value.parameters[0].context == "Base"
+
 
 def test_hashes_that_do_not_open_a_reference_are_literal() -> None:
     root = group("Root", [processor("A", {"X": "a#b ## #{unclosed"})], parameter_context="C")

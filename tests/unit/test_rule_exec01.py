@@ -18,7 +18,7 @@ def test_reports_processor_that_requires_execute_code() -> None:
     (finding,) = check(group("Root", [processor("A", type_=EXECUTE_PROCESS)]))
 
     assert finding.rule_id == "EXEC-01"
-    assert finding.component.name == "A"
+    assert finding.subject.name == "A"
     assert "ExecuteProcess 'A'" in finding.message
     assert "execute code" in finding.message
 
@@ -28,7 +28,7 @@ def test_reports_controller_service_that_requires_execute_code() -> None:
 
     (finding,) = check(group("Root", controller_services=[service]))
 
-    assert finding.component.name == "Reader"
+    assert finding.subject.name == "Reader"
 
 
 def test_reports_components_in_nested_groups() -> None:
@@ -36,7 +36,7 @@ def test_reports_components_in_nested_groups() -> None:
 
     (finding,) = check(group("Root", groups=[child]))
 
-    assert finding.component.group.names == ("Root", "Child")
+    assert finding.subject.container == ("Root", "Child")
 
 
 def test_ignores_other_components() -> None:

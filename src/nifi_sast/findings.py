@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from nifi_sast.model import Component
+    from nifi_sast.model import Component, Parameter
 
 
 class Severity(StrEnum):
@@ -50,7 +50,9 @@ class Location:
 class Finding:
     rule_id: str
     message: str
-    component: Component
+    subject: Component | Parameter
+    """What the finding is about (see ADR 0009)."""
     property_name: str | None
+    """Affected property, when the subject is a component and the finding is about one."""
     location: Location
     related_locations: tuple[Location, ...] = ()

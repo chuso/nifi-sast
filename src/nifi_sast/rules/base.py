@@ -8,7 +8,7 @@ from typing import ClassVar
 
 from nifi_sast.findings import Finding, Location
 from nifi_sast.knowledge import Knowledge
-from nifi_sast.model import Component, Flow, ResolvedValue
+from nifi_sast.model import Component, Flow, Parameter, ResolvedValue
 
 
 class Rule(ABC):
@@ -25,9 +25,19 @@ class Rule(ABC):
         return Finding(
             rule_id=self.rule_id,
             message=message,
-            component=component,
+            subject=component,
             property_name=None,
             location=Location(flow.file.path, flow.file.lines.line_of(component.type_path)),
+        )
+
+    def finding_at_parameter(self, flow: Flow, parameter: Parameter, message: str) -> Finding:
+        """A finding about a parameter, located at the line of its value."""
+        return Finding(
+            rule_id=self.rule_id,
+            message=message,
+            subject=parameter,
+            property_name=None,
+            location=Location(flow.file.path, flow.file.lines.line_of(parameter.path)),
         )
 
     def finding_at_property(
@@ -51,7 +61,7 @@ class Rule(ABC):
         return Finding(
             rule_id=self.rule_id,
             message=message,
-            component=component,
+            subject=component,
             property_name=property_name,
             location=Location(
                 flow.file.path, lines.line_of(component.property_path(property_name))

@@ -39,6 +39,42 @@ def test_reason_is_mandatory(tmp_path: Path) -> None:
         load_config(path)
 
 
+def test_silences_a_parameter(tmp_path: Path) -> None:
+    path = tmp_path / ".nifi-sast.yml"
+    path.write_text(
+        "silence:\n"
+        "  - rule: SECR-01\n"
+        "    parameter-context: ERP\n"
+        "    parameter: erp_user\n"
+        "    reason: Public demo account\n",
+        encoding="utf-8",
+    )
+
+    (silence,) = load_config(path).silence
+
+    assert silence.parameter_context == "ERP"
+    assert silence.parameter == "erp_user"
+    assert silence.component is None
+
+
+@pytest.mark.parametrize(
+    "subject",
+    [
+        "",
+        "    parameter: p\n",
+        "    parameter-context: c\n",
+        "    component: x\n    parameter-context: c\n    parameter: p\n",
+        "    component: x\n    parameter: p\n",
+    ],
+)
+def test_silence_needs_either_a_component_or_a_parameter(tmp_path: Path, subject: str) -> None:
+    path = tmp_path / ".nifi-sast.yml"
+    path.write_text(f"silence:\n  - rule: X-01\n    reason: r\n{subject}", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="either 'component' or both"):
+        load_config(path)
+
+
 def test_unknown_keys_are_rejected(tmp_path: Path) -> None:
     path = tmp_path / ".nifi-sast.yml"
     path.write_text("fail_on: error\n", encoding="utf-8")
