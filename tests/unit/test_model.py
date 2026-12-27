@@ -230,3 +230,25 @@ class TestUnsetProperties:
         (component,) = build_flow(flow_file(root)).components
 
         assert component.properties == {"Prefix": ""}
+
+
+class TestAttributeUses:
+    def names(self, value: str, parameters: dict[str, str | None]) -> list[tuple[str, ...]]:
+        root = group("Root", [processor("A", {"Text": value})], parameter_context="C")
+        flow = build_flow(flow_file(root, [context("C", parameters)]))
+        return [use.names for use in flow.attribute_uses(flow.processors[0], "Text")]
+
+    def test_property_that_is_not_set(self) -> None:
+        flow = build_flow(flow_file(group("Root", [processor("A")])))
+
+        assert flow.attribute_uses(flow.processors[0], "Text") == []
+
+    def test_expression_in_the_value_of_a_parameter(self) -> None:
+        assert self.names("/data/#{dir}", {"dir": "${customer}"}) == [("customer",)]
+
+    def test_parameter_inside_an_expression_is_not_an_attribute(self) -> None:
+        assert self.names("${a:append(#{suffix})}", {"suffix": "b"}) == [("a",)]
+        assert self.names("${#{suffix}}", {"suffix": "b"}) == []
+
+    def test_unknown_parameters_do_not_hide_the_attributes(self) -> None:
+        assert self.names("#{table} ${a} #{missing}", {"table": None}) == [("a",)]

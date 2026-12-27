@@ -17,3 +17,4 @@ Each topic has a single record, which is updated when the decision changes.
 | [0010](0010-github-code-scanning.md) | SARIF results that GitHub code scanning can track |
 | [0011](0011-credential-detection.md) | Credentials are detected with the patterns of Gitleaks and checks for NiFi |
 | [0012](0012-flow-graph.md) | Connections form a graph between Processors |
+| [0013](0013-expression-language.md) | Expression Language is parsed with a parser of our own, and not evaluated |
