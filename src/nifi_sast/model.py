@@ -7,6 +7,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from nifi_sast.expression_language import (
+    AttributeUse,
+    attribute_uses,
+    parse,
+    split_expressions,
+)
 from nifi_sast.source import FlowFile, JsonPath
 
 
@@ -173,6 +179,26 @@ class Flow:
             if parameter is not None:
                 parameters.append(parameter)
         return ResolvedValue("".join(text) if known else None, tuple(parameters))
+
+    def attribute_uses(self, component: Component, property_name: str) -> list[AttributeUse]:
+        """Attributes that the Expression Language of a property uses.
+
+        As in NiFi, expressions in the value of a parameter are evaluated, and a parameter inside an
+        expression is only text. Parameters without a known value do not hide the attributes.
+        """
+        text: list[str] = []
+        for fragment, is_expression in split_expressions(
+            component.properties.get(property_name, "")
+        ):
+            if is_expression:
+                text.append(fragment)
+                continue
+            for literal, reference in _parse_parameter_references(fragment):
+                text.append(literal)
+                if reference is not None:
+                    parameter = self._lookup(component.group.parameter_context, reference)
+                    text.append((parameter and parameter.value) or "")
+        return attribute_uses(parse("".join(text)))
 
     def controller_service(self, component: Component, property_name: str) -> Component | None:
         """The Controller Service a property refers to, or ``None`` if it is not in the flow.

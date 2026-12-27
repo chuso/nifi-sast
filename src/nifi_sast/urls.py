@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from nifi_sast.gitleaks import compile_regex
+from nifi_sast._regex import compile_regex
 
 # scheme://user:password@ with an optional user. RE2 keeps the search linear in long scripts.
 _USER_INFO = r"""([a-zA-Z][a-zA-Z0-9+.-]*://[^\s/?@:"'<>]*:)([^\s/?@"']+)@"""

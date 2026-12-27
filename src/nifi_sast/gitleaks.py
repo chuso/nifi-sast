@@ -12,23 +12,15 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import cache
-from typing import Any, Literal
+from typing import Literal
 
-import re2
 from pydantic import Field
 
 from nifi_sast._data import PACKAGE_DATA, StrictModel
+from nifi_sast._regex import compile_regex
 
 CONFIG_FILE = PACKAGE_DATA / "gitleaks" / "gitleaks.toml"
 GENERIC_PATTERN = "generic-api-key"
-
-
-@cache
-def compile_regex(pattern: str) -> Any:
-    """Compile a regular expression with RE2, whose syntax is the one of Go."""
-    options = re2.Options()
-    options.log_errors = False
-    return re2.compile(pattern, options)
 
 
 @dataclass(frozen=True)
