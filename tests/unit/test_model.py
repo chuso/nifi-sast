@@ -185,3 +185,19 @@ def test_hashes_that_do_not_open_a_reference_are_literal() -> None:
 
     assert value is not None
     assert value.text == "a#b ## #{unclosed"
+
+
+class TestUnsetProperties:
+    def test_are_not_part_of_the_model(self) -> None:
+        root = group("Root", [processor("A", {"HTTP URL": "https://x", "Username": None})])
+
+        (component,) = build_flow(flow_file(root)).components
+
+        assert component.properties == {"HTTP URL": "https://x"}
+
+    def test_empty_values_are_kept(self) -> None:
+        root = group("Root", [processor("A", {"Prefix": ""})])
+
+        (component,) = build_flow(flow_file(root)).components
+
+        assert component.properties == {"Prefix": ""}

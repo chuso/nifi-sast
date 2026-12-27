@@ -12,3 +12,4 @@ Records are never rewritten; a later record supersedes an earlier one when a dec
 | [0005](0005-exit-codes.md) | Exit codes 0, 1 and 2 |
 | [0006](0006-input-files.md) | Supported input files and what is not a flow |
 | [0007](0007-execute-code-components.md) | Components that require *execute code* are listed by type |
+| [0008](0008-one-model-for-both-formats.md) | Both flow formats produce the same model, and rules are tested in one |

@@ -1,0 +1,53 @@
+"""Both flow formats produce equivalent models, so rules are tested in only one (ADR 0008)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from nifi_sast.model import Component, Flow, ParameterContext, build_flow
+from nifi_sast.source import load_flow_file
+
+ENC01 = Path(__file__).parents[1] / "flows" / "ENC-01"
+
+
+def test_downloaded_flow_and_git_snapshot_have_equivalent_models() -> None:
+    downloaded = build_flow(load_flow_file(ENC01 / "http-url-partial-parameter.json"))
+    snapshot = build_flow(load_flow_file(ENC01 / "git-http-url-partial-parameter.json"))
+
+    assert downloaded.components
+    assert _comparable(downloaded) == _comparable(snapshot)
+
+
+def _comparable(flow: Flow) -> dict[str, Any]:
+    """The contents of a flow without what is specific to a file or a format.
+
+    Positions in the file are left out, and so are the identifier and the name of the root
+    Process Group, which the Git format changes.
+    """
+    return {
+        "components": {c.identifier: _component(flow, c) for c in flow.components},
+        "parameter_contexts": {
+            name: _context(context) for name, context in flow.parameter_contexts.items()
+        },
+    }
+
+
+def _component(flow: Flow, component: Component) -> dict[str, Any]:
+    resolved = {name: flow.resolve(component, name) for name in component.properties}
+    return {
+        "name": component.name,
+        "type": component.type,
+        "kind": component.kind,
+        "properties": component.properties,
+        "resolved": {name: value.text for name, value in resolved.items() if value is not None},
+        "groups_below_root": component.group.names[1:],
+        "parameter_context": component.group.parameter_context,
+    }
+
+
+def _context(context: ParameterContext) -> dict[str, Any]:
+    return {
+        "parameters": {p.name: (p.value, p.sensitive) for p in context.parameters.values()},
+        "inherited": context.inherited,
+    }

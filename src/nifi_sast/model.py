@@ -53,7 +53,8 @@ class Component:
     name: str
     type: str
     kind: ComponentKind
-    properties: Mapping[str, str | None]
+    properties: Mapping[str, str]
+    """Only the properties that have a value (see ADR 0008)."""
     group: ProcessGroup
     path: JsonPath
 
@@ -192,7 +193,7 @@ def _build_group(
                     name=component.get("name", ""),
                     type=component.get("type", ""),
                     kind=kind,
-                    properties=component.get("properties") or {},
+                    properties=_set_properties(component),
                     group=group,
                     path=(*path, kind.value, position),
                 )
@@ -200,6 +201,12 @@ def _build_group(
     for position, child in enumerate(raw.get("processGroups") or []):
         _build_group(child, (*path, "processGroups", position), group, out)
     return group
+
+
+def _set_properties(component: Mapping[str, Any]) -> dict[str, str]:
+    """Properties with a value: downloaded flows list the rest as null, Git snapshots omit them."""
+    properties = component.get("properties") or {}
+    return {name: value for name, value in properties.items() if value is not None}
 
 
 def _build_context(name: str, raw: Mapping[str, Any]) -> ParameterContext:
