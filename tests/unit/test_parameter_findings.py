@@ -23,7 +23,7 @@ from nifi_sast.scan import ScanReport, scan
 from nifi_sast.source import load_flow_file
 
 ROOT = Path(__file__).parents[2]
-FLOW = ROOT / "tests" / "formats" / "downloaded.json"
+FLOW = ROOT / "tests" / "flows" / "ENC-01" / "http-url-partial-parameter.json"
 SCHEMA = json.loads(
     (ROOT / "tests" / "schemas" / "sarif-schema-2.1.0.json").read_text(encoding="utf-8")
 )

@@ -18,8 +18,8 @@ reader again, and every snapshot has to be committed by NiFi to a Git provider.
 - `tests/formats` contains the same flow in every supported format, including a Git snapshot
   without parameter values. These flows test how files are read and do not belong to any rule.
 - An acceptance test checks that the downloaded flow and the Git snapshot produce equivalent
-  models. It ignores positions in the file and the identifier and name of the root Process Group,
-  which the Git format changes.
+  models. It ignores positions in the file, the order of lists, and the identifier and name of the
+  root Process Group, which the Git format changes.
 
 ## Consequences
 
@@ -29,5 +29,6 @@ reader again, and every snapshot has to be committed by NiFi to a Git provider.
   component.
 - Rules are not run end to end on Git snapshots: the equivalence test covers the step from file to
   model, and rules only see the model.
-- The equivalence test covers what its flow contains: one Processor and one parameter. When the
-  model gains connections, ports and funnels, it needs a flow that uses them.
+- The equivalence test covers what its flow contains: nested Process Groups, ports, a funnel, a
+  loop, a Controller Service and inherited parameters. When the model gains another kind of
+  element, the flow needs it too, and both files have to be exported again from NiFi.

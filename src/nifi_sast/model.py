@@ -1,4 +1,4 @@
-"""Flow model: components, Process Groups and parameters, independent of the file format."""
+"""Flow model: what a flow contains and how it is connected, independent of the file format."""
 
 from __future__ import annotations
 
@@ -13,6 +13,11 @@ from nifi_sast.source import FlowFile, JsonPath
 class ComponentKind(StrEnum):
     PROCESSOR = "processors"
     CONTROLLER_SERVICE = "controllerServices"
+
+
+class PortKind(StrEnum):
+    INPUT = "inputPorts"
+    OUTPUT = "outputPorts"
 
 
 @dataclass(frozen=True)
@@ -96,6 +101,36 @@ class Component:
 
 
 @dataclass(frozen=True)
+class Port:
+    """Entry to a Process Group, or exit from it."""
+
+    identifier: str
+    name: str
+    kind: PortKind
+    group: ProcessGroup
+    path: JsonPath
+
+
+@dataclass(frozen=True)
+class Funnel:
+    identifier: str
+    group: ProcessGroup
+    path: JsonPath
+
+
+type Connectable = Component | Port | Funnel
+
+
+@dataclass(frozen=True)
+class Connection:
+    source: Connectable
+    destination: Connectable
+    relationships: tuple[str, ...]
+    """Relationships of the source Processor, sorted. Empty if the source is a port or funnel."""
+    path: JsonPath
+
+
+@dataclass(frozen=True)
 class ResolvedValue:
     """A property value with its parameter references replaced.
 
@@ -111,6 +146,7 @@ class Flow:
     file: FlowFile
     root: ProcessGroup
     components: Sequence[Component]
+    connections: Sequence[Connection]
     parameter_contexts: Mapping[str, ParameterContext]
 
     @property
@@ -137,6 +173,26 @@ class Flow:
             if parameter is not None:
                 parameters.append(parameter)
         return ResolvedValue("".join(text) if known else None, tuple(parameters))
+
+    def controller_service(self, component: Component, property_name: str) -> Component | None:
+        """The Controller Service a property refers to, or ``None`` if it is not in the flow.
+
+        A component can use the services of its Process Group and of the groups that contain it.
+        """
+        value = self.resolve(component, property_name)
+        if value is None or not component.descriptor(property_name).identifies_controller_service:
+            return None
+        group: ProcessGroup | None = component.group
+        while group is not None:
+            for candidate in self.components:
+                if (
+                    candidate.kind is ComponentKind.CONTROLLER_SERVICE
+                    and candidate.identifier == value.text
+                    and candidate.group.path == group.path
+                ):
+                    return candidate
+            group = group.parent
+        return None
 
     def _lookup(self, context_name: str | None, parameter_name: str) -> Parameter | None:
         """Find a parameter as NiFi does: own parameters first, then inherited contexts in order."""
@@ -191,18 +247,60 @@ def _parse_parameter_references(value: str) -> Iterator[tuple[str, str | None]]:
 
 
 def build_flow(flow_file: FlowFile) -> Flow:
-    components: list[Component] = []
-    root = _build_group(flow_file.data["flowContents"], ("flowContents",), None, components)
+    root = _build_group(flow_file.data["flowContents"], ("flowContents",), None)
+    groups = list(root.walk())
     contexts = {
         name: _build_context(name, raw)
         for name, raw in (flow_file.data.get("parameterContexts") or {}).items()
     }
-    return Flow(file=flow_file, root=root, components=components, parameter_contexts=contexts)
+    return Flow(
+        file=flow_file,
+        root=root.group,
+        components=[component for contents in groups for component in contents.components],
+        connections=[link for contents in groups for link in _build_connections(contents)],
+        parameter_contexts=contexts,
+    )
+
+
+@dataclass(frozen=True)
+class _GroupContents:
+    """A Process Group with what it contains, while the flow is being built."""
+
+    raw: Mapping[str, Any]
+    group: ProcessGroup
+    components: Sequence[Component]
+    ports: Sequence[Port]
+    funnels: Sequence[Funnel]
+    children: Sequence[_GroupContents]
+
+    def walk(self) -> Iterator[_GroupContents]:
+        yield self
+        for child in self.children:
+            yield from child.walk()
+
+    def connectable(self, endpoint: Mapping[str, Any]) -> Connectable | None:
+        """The end of a connection of this group, found as NiFi does.
+
+        It is in the group, or it is a port of a child group. The whole flow is not searched
+        because copies of a versioned Process Group repeat the identifiers.
+        """
+        identifier = endpoint.get("id")
+        nodes: tuple[Connectable, ...] = (*self.components, *self.ports, *self.funnels)
+        for node in nodes:
+            if node.identifier == identifier:
+                return node
+        group_identifier = endpoint.get("groupId")
+        named = [c for c in self.children if c.group.identifier == group_identifier]
+        for child in named or self.children:
+            for port in child.ports:
+                if port.identifier == identifier:
+                    return port
+        return None
 
 
 def _build_group(
-    raw: Mapping[str, Any], path: JsonPath, parent: ProcessGroup | None, out: list[Component]
-) -> ProcessGroup:
+    raw: Mapping[str, Any], path: JsonPath, parent: ProcessGroup | None
+) -> _GroupContents:
     group = ProcessGroup(
         identifier=raw.get("identifier", ""),
         name=raw.get("name", ""),
@@ -210,23 +308,62 @@ def _build_group(
         path=path,
         parent=parent,
     )
-    for kind in ComponentKind:
-        for position, component in enumerate(raw.get(kind.value) or []):
-            out.append(
-                Component(
-                    identifier=component.get("identifier", ""),
-                    name=component.get("name", ""),
-                    type=component.get("type", ""),
-                    kind=kind,
-                    properties=_set_properties(component),
-                    descriptors=_build_descriptors(component),
-                    group=group,
-                    path=(*path, kind.value, position),
-                )
+    return _GroupContents(
+        raw=raw,
+        group=group,
+        components=[
+            Component(
+                identifier=component.get("identifier", ""),
+                name=component.get("name", ""),
+                type=component.get("type", ""),
+                kind=kind,
+                properties=_set_properties(component),
+                descriptors=_build_descriptors(component),
+                group=group,
+                path=component_path,
             )
-    for position, child in enumerate(raw.get("processGroups") or []):
-        _build_group(child, (*path, "processGroups", position), group, out)
-    return group
+            for kind in ComponentKind
+            for component, component_path in _items(raw, path, kind.value)
+        ],
+        ports=[
+            Port(
+                identifier=port.get("identifier", ""),
+                name=port.get("name", ""),
+                kind=kind,
+                group=group,
+                path=port_path,
+            )
+            for kind in PortKind
+            for port, port_path in _items(raw, path, kind.value)
+        ],
+        funnels=[
+            Funnel(identifier=funnel.get("identifier", ""), group=group, path=funnel_path)
+            for funnel, funnel_path in _items(raw, path, "funnels")
+        ],
+        children=[
+            _build_group(child, child_path, group)
+            for child, child_path in _items(raw, path, "processGroups")
+        ],
+    )
+
+
+def _build_connections(contents: _GroupContents) -> Iterator[Connection]:
+    for raw, path in _items(contents.raw, contents.group.path, "connections"):
+        source = contents.connectable(raw.get("source") or {})
+        destination = contents.connectable(raw.get("destination") or {})
+        if source is None or destination is None:
+            continue  # In a Remote Process Group, which is outside the model, or missing.
+        # NiFi writes an empty relationship when the source is a port or a funnel.
+        relationships = sorted(name for name in raw.get("selectedRelationships") or [] if name)
+        yield Connection(source, destination, tuple(relationships), path)
+
+
+def _items(
+    raw: Mapping[str, Any], path: JsonPath, key: str
+) -> Iterator[tuple[Mapping[str, Any], JsonPath]]:
+    """The objects of a list in the file, each with its path."""
+    for position, item in enumerate(raw.get(key) or []):
+        yield item, (*path, key, position)
 
 
 def _set_properties(component: Mapping[str, Any]) -> dict[str, str]:
