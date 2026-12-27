@@ -34,6 +34,19 @@ class TestText:
         )
         assert "Process Group: ENC-01 http-url-literal" in output
 
+    def test_shows_what_is_needed_to_silence_a_finding_about_a_property(self) -> None:
+        lines = render_text(report_for("http-url-literal"), base=ROOT).splitlines()
+
+        assert f"  Component: {NOTIFY_LOGISTICS}" in lines
+        assert "  Property: HTTP URL" in lines
+
+    def test_omits_the_property_of_a_finding_about_a_component(self) -> None:
+        flow = ROOT / "tests" / "flows" / "EXEC-01" / "execute-stream-command.json"
+        output = render_text(scan([flow], Config()), base=ROOT)
+
+        assert "  Component: " in output
+        assert "Property" not in output
+
     def test_shows_where_parameters_are_defined(self) -> None:
         output = render_text(report_for("http-url-partial-parameter"), base=ROOT)
 

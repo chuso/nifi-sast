@@ -77,8 +77,9 @@ def test_text_report_shows_the_parameter_context() -> None:
     output = render_text(report(), base=ROOT)
 
     assert f"error TEST-01 Parameter '{PARAMETER}'" in output
-    assert f"  Parameter Context: {CONTEXT}" in output
+    assert f"  Parameter Context: {CONTEXT}\n  Parameter: {PARAMETER}\n" in output
     assert "Process Group" not in output
+    assert "Component" not in output
 
 
 class TestSarif:

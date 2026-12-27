@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nifi_sast.model import Component, Parameter
+from nifi_sast.findings import Finding
+from nifi_sast.model import Component
 from nifi_sast.report import display_path
 from nifi_sast.scan import ScanReport
 
@@ -18,7 +19,7 @@ def render_text(report: ScanReport, *, base: Path) -> str:
             f"{display_path(location.file, base)}:{location.line}: "
             f"{result.rule.severity} {finding.rule_id} {finding.message}"
         )
-        lines.append(f"  {_container(finding.subject)}")
+        lines.extend(f"  {detail}" for detail in _identity(finding))
         lines.extend(
             f"  {related.description}: {display_path(related.file, base)}:{related.line}"
             for related in finding.related_locations
@@ -27,9 +28,18 @@ def render_text(report: ScanReport, *, base: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _container(subject: Component | Parameter) -> str:
-    kind = "Process Group" if isinstance(subject, Component) else "Parameter Context"
-    return f"{kind}: {' / '.join(subject.container)}"
+def _identity(finding: Finding) -> list[str]:
+    """What the finding is about, with the values a silence entry needs (see ADR 0009)."""
+    subject = finding.subject
+    if isinstance(subject, Component):
+        details = [
+            f"Process Group: {' / '.join(subject.container)}",
+            f"Component: {subject.identifier}",
+        ]
+        if finding.property_name is not None:
+            details.append(f"Property: {finding.property_name}")
+        return details
+    return [f"Parameter Context: {subject.context}", f"Parameter: {subject.name}"]
 
 
 def _summary(report: ScanReport) -> str:
