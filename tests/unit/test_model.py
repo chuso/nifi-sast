@@ -48,7 +48,7 @@ class TestStructure:
         )
 
     def test_reads_git_registry_snapshots(self) -> None:
-        flow = build_flow(load_flow_file(FORMATS / "git-snapshot.json"))
+        flow = build_flow(load_flow_file(FORMATS / "git-snapshot-values-removed.json"))
 
         (component,) = flow.processors
         assert component.name == "Check stock"

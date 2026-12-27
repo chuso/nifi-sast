@@ -41,17 +41,44 @@ def group(
     name: str,
     processors: list[dict[str, Any]] | None = None,
     groups: list[dict[str, Any]] | None = None,
+    *,
     parameter_context: str | None = None,
     controller_services: list[dict[str, Any]] | None = None,
+    identifier: str | None = None,
+    **contents: list[dict[str, Any]],
 ) -> dict[str, Any]:
+    """A Process Group; ``contents`` are its ports, funnels and connections, by JSON key."""
     return {
-        "identifier": f"id-{name}",
+        "identifier": identifier or f"id-{name}",
         "name": name,
         "processors": processors or [],
         "processGroups": groups or [],
         "controllerServices": controller_services or [],
         "parameterContextName": parameter_context,
         "componentType": "PROCESS_GROUP",
+        **contents,
+    }
+
+
+def port(name: str) -> dict[str, Any]:
+    return {"identifier": f"id-{name}", "name": name}
+
+
+def funnel(name: str) -> dict[str, Any]:
+    return {"identifier": f"id-{name}"}
+
+
+def connection(source: str, destination: str, *relationships: str) -> dict[str, Any]:
+    """Connect two components by name. A port of a child group is written as ``Group/port``."""
+
+    def endpoint(name: str) -> dict[str, str]:
+        group_name, _, component_name = name.rpartition("/")
+        return {"id": f"id-{component_name}", "groupId": f"id-{group_name}"}
+
+    return {
+        "source": endpoint(source),
+        "destination": endpoint(destination),
+        "selectedRelationships": list(relationships) or [""],
     }
 
 

@@ -1,317 +1,661 @@
 {
   "flowContents": {
-    "identifier": "5c72bd48-4c20-3dfd-8791-24c75f326cf1",
-    "instanceIdentifier": "7033f428-01a2-1000-4c7b-cfa3210fc782",
-    "name": "ENC-01 http-url-partial-parameter",
+    "identifier": "38389146-9f75-336b-8332-6fad1840bfae",
+    "instanceIdentifier": "b9a14e89-01a2-1000-752e-38b53bcebef8",
+    "name": "Order intake",
     "comments": "",
     "position": {
-      "x": 900.0,
-      "y": 0.0
+      "x": 0.0,
+      "y": 2200.0
     },
-    "processGroups": [],
-    "remoteProcessGroups": [],
-    "processors": [
+    "processGroups": [
       {
-        "identifier": "3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf",
-        "instanceIdentifier": "7033f430-01a2-1000-70a2-d956f28c3bf2",
-        "name": "Check stock",
+        "identifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+        "instanceIdentifier": "b9a14fbd-01a2-1000-a78a-777be9021755",
+        "name": "Validate",
         "comments": "",
         "position": {
           "x": 0.0,
-          "y": 0.0
+          "y": 250.0
         },
-        "type": "org.apache.nifi.processors.standard.InvokeHTTP",
+        "processGroups": [
+          {
+            "identifier": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+            "instanceIdentifier": "b9a15073-01a2-1000-f5b1-c1611cb4c5de",
+            "name": "Errors",
+            "comments": "",
+            "position": {
+              "x": 600.0,
+              "y": 200.0
+            },
+            "processGroups": [],
+            "remoteProcessGroups": [],
+            "processors": [
+              {
+                "identifier": "04ee031e-a31d-31ef-9c46-69d46f74c7f7",
+                "instanceIdentifier": "b9a15082-01a2-1000-616a-00425b53a639",
+                "name": "Explain error",
+                "comments": "",
+                "position": {
+                  "x": 0.0,
+                  "y": 150.0
+                },
+                "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+                "bundle": {
+                  "group": "org.apache.nifi",
+                  "artifact": "nifi-update-attribute-nar",
+                  "version": "2.8.0"
+                },
+                "properties": {
+                  "error.reason": "Customer not found in the order",
+                  "Delete Attributes Expression": null,
+                  "Store State": "Do not store state",
+                  "Cache Value Lookup Cache Size": "100",
+                  "Stateful Variables Initial Value": null
+                },
+                "propertyDescriptors": {
+                  "error.reason": {
+                    "name": "error.reason",
+                    "displayName": "error.reason",
+                    "identifiesControllerService": false,
+                    "sensitive": false,
+                    "dynamic": true
+                  },
+                  "Delete Attributes Expression": {
+                    "name": "Delete Attributes Expression",
+                    "displayName": "Delete Attributes Expression",
+                    "identifiesControllerService": false,
+                    "sensitive": false,
+                    "dynamic": false
+                  },
+                  "Store State": {
+                    "name": "Store State",
+                    "displayName": "Store State",
+                    "identifiesControllerService": false,
+                    "sensitive": false,
+                    "dynamic": false
+                  },
+                  "Cache Value Lookup Cache Size": {
+                    "name": "Cache Value Lookup Cache Size",
+                    "displayName": "Cache Value Lookup Cache Size",
+                    "identifiesControllerService": false,
+                    "sensitive": false,
+                    "dynamic": false
+                  },
+                  "Stateful Variables Initial Value": {
+                    "name": "Stateful Variables Initial Value",
+                    "displayName": "Stateful Variables Initial Value",
+                    "identifiesControllerService": false,
+                    "sensitive": false,
+                    "dynamic": false
+                  }
+                },
+                "style": {},
+                "schedulingPeriod": "0 sec",
+                "schedulingStrategy": "TIMER_DRIVEN",
+                "executionNode": "ALL",
+                "penaltyDuration": "30 sec",
+                "yieldDuration": "1 sec",
+                "bulletinLevel": "WARN",
+                "runDurationMillis": 25,
+                "concurrentlySchedulableTaskCount": 1,
+                "autoTerminatedRelationships": [],
+                "scheduledState": "ENABLED",
+                "retryCount": 10,
+                "retriedRelationships": [],
+                "backoffMechanism": "PENALIZE_FLOWFILE",
+                "maxBackoffPeriod": "10 mins",
+                "componentType": "PROCESSOR",
+                "groupIdentifier": "7d7e8b5a-988a-3804-aeb8-682a27106925"
+              }
+            ],
+            "inputPorts": [
+              {
+                "identifier": "d91b620c-d048-327b-b362-7e8e96b1dcfd",
+                "instanceIdentifier": "b9a1507a-01a2-1000-0ab8-e10338063c00",
+                "name": "failed",
+                "position": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "type": "INPUT_PORT",
+                "concurrentlySchedulableTaskCount": 1,
+                "scheduledState": "ENABLED",
+                "allowRemoteAccess": false,
+                "portFunction": "STANDARD",
+                "componentType": "INPUT_PORT",
+                "groupIdentifier": "7d7e8b5a-988a-3804-aeb8-682a27106925"
+              }
+            ],
+            "outputPorts": [
+              {
+                "identifier": "6714ddbe-ea78-3b45-a7d7-914c6521443d",
+                "instanceIdentifier": "b9a1507e-01a2-1000-3f27-a1b4b2c5e02f",
+                "name": "explained",
+                "position": {
+                  "x": 0.0,
+                  "y": 400.0
+                },
+                "type": "OUTPUT_PORT",
+                "concurrentlySchedulableTaskCount": 1,
+                "scheduledState": "ENABLED",
+                "allowRemoteAccess": false,
+                "portFunction": "STANDARD",
+                "componentType": "OUTPUT_PORT",
+                "groupIdentifier": "7d7e8b5a-988a-3804-aeb8-682a27106925"
+              }
+            ],
+            "connections": [
+              {
+                "identifier": "cb42021b-b281-3f53-ab5c-be2a858ce02d",
+                "instanceIdentifier": "b9a150f1-01a2-1000-c625-38b99f5ed027",
+                "source": {
+                  "id": "04ee031e-a31d-31ef-9c46-69d46f74c7f7",
+                  "type": "PROCESSOR",
+                  "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+                  "name": "Explain error",
+                  "comments": "",
+                  "instanceIdentifier": "b9a15082-01a2-1000-616a-00425b53a639"
+                },
+                "destination": {
+                  "id": "6714ddbe-ea78-3b45-a7d7-914c6521443d",
+                  "type": "OUTPUT_PORT",
+                  "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+                  "name": "explained",
+                  "instanceIdentifier": "b9a1507e-01a2-1000-3f27-a1b4b2c5e02f"
+                },
+                "labelIndex": 1,
+                "zIndex": 0,
+                "selectedRelationships": [
+                  "success"
+                ],
+                "backPressureObjectThreshold": 10000,
+                "backPressureDataSizeThreshold": "1 GB",
+                "flowFileExpiration": "0 sec",
+                "prioritizers": [],
+                "bends": [],
+                "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                "loadBalanceCompression": "DO_NOT_COMPRESS",
+                "componentType": "CONNECTION",
+                "groupIdentifier": "7d7e8b5a-988a-3804-aeb8-682a27106925"
+              },
+              {
+                "identifier": "99ad04e8-b01d-3045-b9a9-c219e174961b",
+                "instanceIdentifier": "b9a150ea-01a2-1000-a7be-857c0b21ff1f",
+                "source": {
+                  "id": "d91b620c-d048-327b-b362-7e8e96b1dcfd",
+                  "type": "INPUT_PORT",
+                  "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+                  "name": "failed",
+                  "instanceIdentifier": "b9a1507a-01a2-1000-0ab8-e10338063c00"
+                },
+                "destination": {
+                  "id": "04ee031e-a31d-31ef-9c46-69d46f74c7f7",
+                  "type": "PROCESSOR",
+                  "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+                  "name": "Explain error",
+                  "comments": "",
+                  "instanceIdentifier": "b9a15082-01a2-1000-616a-00425b53a639"
+                },
+                "labelIndex": 1,
+                "zIndex": 0,
+                "selectedRelationships": [
+                  ""
+                ],
+                "backPressureObjectThreshold": 10000,
+                "backPressureDataSizeThreshold": "1 GB",
+                "flowFileExpiration": "0 sec",
+                "prioritizers": [],
+                "bends": [],
+                "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+                "loadBalanceCompression": "DO_NOT_COMPRESS",
+                "componentType": "CONNECTION",
+                "groupIdentifier": "7d7e8b5a-988a-3804-aeb8-682a27106925"
+              }
+            ],
+            "labels": [],
+            "funnels": [],
+            "controllerServices": [],
+            "defaultFlowFileExpiration": "0 sec",
+            "defaultBackPressureObjectThreshold": 10000,
+            "defaultBackPressureDataSizeThreshold": "1 GB",
+            "scheduledState": "ENABLED",
+            "executionEngine": "INHERITED",
+            "maxConcurrentTasks": 1,
+            "statelessFlowTimeout": "1 min",
+            "flowFileConcurrency": "UNBOUNDED",
+            "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+            "componentType": "PROCESS_GROUP",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          }
+        ],
+        "remoteProcessGroups": [],
+        "processors": [
+          {
+            "identifier": "be425730-0739-33eb-b993-28e15ab24945",
+            "instanceIdentifier": "b9a15069-01a2-1000-d31b-6a8f01fac452",
+            "name": "Read customer",
+            "comments": "",
+            "position": {
+              "x": 0.0,
+              "y": 200.0
+            },
+            "type": "org.apache.nifi.processors.standard.EvaluateJsonPath",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-standard-nar",
+              "version": "2.8.0"
+            },
+            "properties": {
+              "Destination": "flowfile-attribute",
+              "customer.id": "#{customer_path}",
+              "Max String Length": "20 MB",
+              "Return Type": "auto-detect",
+              "Null Value Representation": "empty string",
+              "Path Not Found Behavior": "ignore"
+            },
+            "propertyDescriptors": {
+              "Destination": {
+                "name": "Destination",
+                "displayName": "Destination",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "customer.id": {
+                "name": "customer.id",
+                "displayName": "customer.id",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": true
+              },
+              "Max String Length": {
+                "name": "Max String Length",
+                "displayName": "Max String Length",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "Return Type": {
+                "name": "Return Type",
+                "displayName": "Return Type",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "Null Value Representation": {
+                "name": "Null Value Representation",
+                "displayName": "Null Value Representation",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "Path Not Found Behavior": {
+                "name": "Path Not Found Behavior",
+                "displayName": "Path Not Found Behavior",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              }
+            },
+            "style": {},
+            "schedulingPeriod": "0 sec",
+            "schedulingStrategy": "TIMER_DRIVEN",
+            "executionNode": "ALL",
+            "penaltyDuration": "30 sec",
+            "yieldDuration": "1 sec",
+            "bulletinLevel": "WARN",
+            "runDurationMillis": 0,
+            "concurrentlySchedulableTaskCount": 1,
+            "autoTerminatedRelationships": [],
+            "scheduledState": "ENABLED",
+            "retryCount": 10,
+            "retriedRelationships": [],
+            "backoffMechanism": "PENALIZE_FLOWFILE",
+            "maxBackoffPeriod": "10 mins",
+            "componentType": "PROCESSOR",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          }
+        ],
+        "inputPorts": [
+          {
+            "identifier": "84527d3a-54f1-3109-a275-7a1a909fe367",
+            "instanceIdentifier": "b9a15046-01a2-1000-4770-ef1db274b3b1",
+            "name": "orders",
+            "position": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "type": "INPUT_PORT",
+            "concurrentlySchedulableTaskCount": 1,
+            "scheduledState": "ENABLED",
+            "allowRemoteAccess": false,
+            "portFunction": "STANDARD",
+            "componentType": "INPUT_PORT",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          }
+        ],
+        "outputPorts": [
+          {
+            "identifier": "fc6838ce-eb82-346b-b1c1-3d90ccb4beae",
+            "instanceIdentifier": "b9a15056-01a2-1000-03ef-2cf116230a86",
+            "name": "valid orders",
+            "position": {
+              "x": 0.0,
+              "y": 500.0
+            },
+            "type": "OUTPUT_PORT",
+            "concurrentlySchedulableTaskCount": 1,
+            "scheduledState": "ENABLED",
+            "allowRemoteAccess": false,
+            "portFunction": "STANDARD",
+            "componentType": "OUTPUT_PORT",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          },
+          {
+            "identifier": "e39f60cf-9107-37f2-938c-5a8de2a978cf",
+            "instanceIdentifier": "b9a15060-01a2-1000-a30a-616922b0989b",
+            "name": "rejected orders",
+            "position": {
+              "x": 600.0,
+              "y": 500.0
+            },
+            "type": "OUTPUT_PORT",
+            "concurrentlySchedulableTaskCount": 1,
+            "scheduledState": "ENABLED",
+            "allowRemoteAccess": false,
+            "portFunction": "STANDARD",
+            "componentType": "OUTPUT_PORT",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          }
+        ],
+        "connections": [
+          {
+            "identifier": "caf6f9ad-a55f-3600-a5b8-7ff987eef78c",
+            "instanceIdentifier": "b9a150cf-01a2-1000-1ce2-70b7f63adb77",
+            "source": {
+              "id": "84527d3a-54f1-3109-a275-7a1a909fe367",
+              "type": "INPUT_PORT",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "orders",
+              "instanceIdentifier": "b9a15046-01a2-1000-4770-ef1db274b3b1"
+            },
+            "destination": {
+              "id": "be425730-0739-33eb-b993-28e15ab24945",
+              "type": "PROCESSOR",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "Read customer",
+              "comments": "",
+              "instanceIdentifier": "b9a15069-01a2-1000-d31b-6a8f01fac452"
+            },
+            "labelIndex": 1,
+            "zIndex": 0,
+            "selectedRelationships": [
+              ""
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB",
+            "flowFileExpiration": "0 sec",
+            "prioritizers": [],
+            "bends": [],
+            "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+            "loadBalanceCompression": "DO_NOT_COMPRESS",
+            "componentType": "CONNECTION",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          },
+          {
+            "identifier": "39e5b28e-a987-3972-afd4-cc4911697e0b",
+            "instanceIdentifier": "b9a150d5-01a2-1000-4cf8-f33493844897",
+            "source": {
+              "id": "be425730-0739-33eb-b993-28e15ab24945",
+              "type": "PROCESSOR",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "Read customer",
+              "comments": "",
+              "instanceIdentifier": "b9a15069-01a2-1000-d31b-6a8f01fac452"
+            },
+            "destination": {
+              "id": "fc6838ce-eb82-346b-b1c1-3d90ccb4beae",
+              "type": "OUTPUT_PORT",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "valid orders",
+              "instanceIdentifier": "b9a15056-01a2-1000-03ef-2cf116230a86"
+            },
+            "labelIndex": 1,
+            "zIndex": 0,
+            "selectedRelationships": [
+              "matched"
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB",
+            "flowFileExpiration": "0 sec",
+            "prioritizers": [],
+            "bends": [],
+            "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+            "loadBalanceCompression": "DO_NOT_COMPRESS",
+            "componentType": "CONNECTION",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          },
+          {
+            "identifier": "06e0408f-4d6e-3ad0-bd88-cbce8e8a0b08",
+            "instanceIdentifier": "b9a150e3-01a2-1000-12fa-61dd33d56972",
+            "source": {
+              "id": "6714ddbe-ea78-3b45-a7d7-914c6521443d",
+              "type": "OUTPUT_PORT",
+              "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+              "name": "explained",
+              "instanceIdentifier": "b9a1507e-01a2-1000-3f27-a1b4b2c5e02f"
+            },
+            "destination": {
+              "id": "e39f60cf-9107-37f2-938c-5a8de2a978cf",
+              "type": "OUTPUT_PORT",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "rejected orders",
+              "instanceIdentifier": "b9a15060-01a2-1000-a30a-616922b0989b"
+            },
+            "labelIndex": 1,
+            "zIndex": 0,
+            "selectedRelationships": [
+              ""
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB",
+            "flowFileExpiration": "0 sec",
+            "prioritizers": [],
+            "bends": [],
+            "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+            "loadBalanceCompression": "DO_NOT_COMPRESS",
+            "componentType": "CONNECTION",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          },
+          {
+            "identifier": "b2982825-4e3a-3ccd-93d8-c03236fa8d6b",
+            "instanceIdentifier": "b9a150dd-01a2-1000-219a-29781031e961",
+            "source": {
+              "id": "be425730-0739-33eb-b993-28e15ab24945",
+              "type": "PROCESSOR",
+              "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+              "name": "Read customer",
+              "comments": "",
+              "instanceIdentifier": "b9a15069-01a2-1000-d31b-6a8f01fac452"
+            },
+            "destination": {
+              "id": "d91b620c-d048-327b-b362-7e8e96b1dcfd",
+              "type": "INPUT_PORT",
+              "groupId": "7d7e8b5a-988a-3804-aeb8-682a27106925",
+              "name": "failed",
+              "instanceIdentifier": "b9a1507a-01a2-1000-0ab8-e10338063c00"
+            },
+            "labelIndex": 1,
+            "zIndex": 0,
+            "selectedRelationships": [
+              "failure",
+              "unmatched"
+            ],
+            "backPressureObjectThreshold": 10000,
+            "backPressureDataSizeThreshold": "1 GB",
+            "flowFileExpiration": "0 sec",
+            "prioritizers": [],
+            "bends": [],
+            "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+            "loadBalanceCompression": "DO_NOT_COMPRESS",
+            "componentType": "CONNECTION",
+            "groupIdentifier": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0"
+          }
+        ],
+        "labels": [],
+        "funnels": [],
+        "controllerServices": [],
+        "parameterContextName": "Order intake validation",
+        "defaultFlowFileExpiration": "0 sec",
+        "defaultBackPressureObjectThreshold": 10000,
+        "defaultBackPressureDataSizeThreshold": "1 GB",
+        "scheduledState": "ENABLED",
+        "executionEngine": "INHERITED",
+        "maxConcurrentTasks": 1,
+        "statelessFlowTimeout": "1 min",
+        "flowFileConcurrency": "UNBOUNDED",
+        "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+        "componentType": "PROCESS_GROUP",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      }
+    ],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "610ace5f-6484-3014-938c-3e8d6ebabdaa",
+        "instanceIdentifier": "b9a14fd7-01a2-1000-e202-ff33d85d697c",
+        "name": "Find customer",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 650.0
+        },
+        "type": "org.apache.nifi.processors.standard.ExecuteSQL",
         "bundle": {
           "group": "org.apache.nifi",
           "artifact": "nifi-standard-nar",
           "version": "2.8.0"
         },
         "properties": {
-          "Request Content-Encoding": "DISABLED",
-          "Request Multipart Form-Data Filename Enabled": "true",
-          "Request Chunked Transfer-Encoding Enabled": "false",
-          "Response Header Request Attributes Prefix": null,
-          "Proxy Configuration Service": null,
-          "HTTP/2 Disabled": "False",
-          "Connection Timeout": "5 secs",
-          "Response Cookie Strategy": "DISABLED",
-          "Socket Read Timeout": "15 secs",
-          "Socket Idle Connections": "5",
-          "Request Body Enabled": "true",
-          "OAuth2 Access Token Refresh Strategy": "ON_TOKEN_EXPIRATION",
-          "HTTP URL": "#{warehouse_base_url}/stock",
-          "Request OAuth2 Access Token Provider": null,
-          "Socket Idle Timeout": "5 mins",
-          "Response Redirects Enabled": "True",
-          "Socket Write Timeout": "15 secs",
-          "Request Header Attributes Pattern": null,
-          "Response FlowFile Naming Strategy": "RANDOM",
-          "Response Cache Enabled": "false",
-          "Request Date Header Enabled": "True",
-          "Request Failure Penalization Enabled": "false",
-          "Response Body Attribute Size": "256",
-          "SSL Context Service": null,
-          "Response Generation Required": "false",
-          "Request User-Agent": null,
-          "Response Header Request Attributes Enabled": "false",
-          "HTTP Method": "GET",
-          "Request Username": null,
-          "Request Content-Type": "${mime.type}",
-          "Response Body Attribute Name": null,
-          "Request Digest Authentication Enabled": "false",
-          "Request Multipart Form-Data Name": null,
-          "Response Cache Size": "10MB",
-          "Response Body Ignored": "false"
+          "Set Auto Commit": "true",
+          "Max Wait Time": "0 seconds",
+          "SQL Query": "SELECT * FROM customers WHERE id = '${customer.id}'",
+          "Database Connection Pooling Service": "4856f69e-15c2-38ef-a140-93b3ff3e6d11",
+          "Default Decimal Scale": "0",
+          "SQL Post-Query": null,
+          "Fetch Size": "0",
+          "Output Batch Size": "0",
+          "Use Avro Logical Types": "false",
+          "Compression Format": "NONE",
+          "Normalize Table and Column Names": "false",
+          "SQL Pre-Query": null,
+          "Default Decimal Precision": "10",
+          "Max Rows Per FlowFile": "0",
+          "Content Output Strategy": "EMPTY"
         },
         "propertyDescriptors": {
-          "Request Content-Encoding": {
-            "name": "Request Content-Encoding",
-            "displayName": "Request Content-Encoding",
+          "Set Auto Commit": {
+            "name": "Set Auto Commit",
+            "displayName": "Set Auto Commit",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Request Multipart Form-Data Filename Enabled": {
-            "name": "Request Multipart Form-Data Filename Enabled",
-            "displayName": "Request Multipart Form-Data Filename Enabled",
+          "Max Wait Time": {
+            "name": "Max Wait Time",
+            "displayName": "Max Wait Time",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Request Chunked Transfer-Encoding Enabled": {
-            "name": "Request Chunked Transfer-Encoding Enabled",
-            "displayName": "Request Chunked Transfer-Encoding Enabled",
+          "SQL Query": {
+            "name": "SQL Query",
+            "displayName": "SQL Query",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Response Header Request Attributes Prefix": {
-            "name": "Response Header Request Attributes Prefix",
-            "displayName": "Response Header Request Attributes Prefix",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Proxy Configuration Service": {
-            "name": "Proxy Configuration Service",
-            "displayName": "Proxy Configuration Service",
+          "Database Connection Pooling Service": {
+            "name": "Database Connection Pooling Service",
+            "displayName": "Database Connection Pooling Service",
             "identifiesControllerService": true,
             "sensitive": false,
             "dynamic": false
           },
-          "HTTP/2 Disabled": {
-            "name": "HTTP/2 Disabled",
-            "displayName": "HTTP/2 Disabled",
+          "Default Decimal Scale": {
+            "name": "Default Decimal Scale",
+            "displayName": "Default Decimal Scale",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Connection Timeout": {
-            "name": "Connection Timeout",
-            "displayName": "Connection Timeout",
+          "SQL Post-Query": {
+            "name": "SQL Post-Query",
+            "displayName": "SQL Post-Query",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Response Cookie Strategy": {
-            "name": "Response Cookie Strategy",
-            "displayName": "Response Cookie Strategy",
+          "Fetch Size": {
+            "name": "Fetch Size",
+            "displayName": "Fetch Size",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Request Password": {
-            "name": "Request Password",
-            "displayName": "Request Password",
-            "identifiesControllerService": false,
-            "sensitive": true,
-            "dynamic": false
-          },
-          "Socket Read Timeout": {
-            "name": "Socket Read Timeout",
-            "displayName": "Socket Read Timeout",
+          "Output Batch Size": {
+            "name": "Output Batch Size",
+            "displayName": "Output Batch Size",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Socket Idle Connections": {
-            "name": "Socket Idle Connections",
-            "displayName": "Socket Idle Connections",
+          "Use Avro Logical Types": {
+            "name": "Use Avro Logical Types",
+            "displayName": "Use Avro Logical Types",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Request Body Enabled": {
-            "name": "Request Body Enabled",
-            "displayName": "Request Body Enabled",
+          "Compression Format": {
+            "name": "Compression Format",
+            "displayName": "Compression Format",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "OAuth2 Access Token Refresh Strategy": {
-            "name": "OAuth2 Access Token Refresh Strategy",
-            "displayName": "OAuth2 Access Token Refresh Strategy",
+          "Normalize Table and Column Names": {
+            "name": "Normalize Table and Column Names",
+            "displayName": "Normalize Table and Column Names",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "HTTP URL": {
-            "name": "HTTP URL",
-            "displayName": "HTTP URL",
+          "SQL Pre-Query": {
+            "name": "SQL Pre-Query",
+            "displayName": "SQL Pre-Query",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Request OAuth2 Access Token Provider": {
-            "name": "Request OAuth2 Access Token Provider",
-            "displayName": "Request OAuth2 Access Token Provider",
-            "identifiesControllerService": true,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Socket Idle Timeout": {
-            "name": "Socket Idle Timeout",
-            "displayName": "Socket Idle Timeout",
+          "Default Decimal Precision": {
+            "name": "Default Decimal Precision",
+            "displayName": "Default Decimal Precision",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Response Redirects Enabled": {
-            "name": "Response Redirects Enabled",
-            "displayName": "Response Redirects Enabled",
+          "Max Rows Per FlowFile": {
+            "name": "Max Rows Per FlowFile",
+            "displayName": "Max Rows Per FlowFile",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
           },
-          "Socket Write Timeout": {
-            "name": "Socket Write Timeout",
-            "displayName": "Socket Write Timeout",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Header Attributes Pattern": {
-            "name": "Request Header Attributes Pattern",
-            "displayName": "Request Header Attributes Pattern",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response FlowFile Naming Strategy": {
-            "name": "Response FlowFile Naming Strategy",
-            "displayName": "Response FlowFile Naming Strategy",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Cache Enabled": {
-            "name": "Response Cache Enabled",
-            "displayName": "Response Cache Enabled",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Date Header Enabled": {
-            "name": "Request Date Header Enabled",
-            "displayName": "Request Date Header Enabled",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Failure Penalization Enabled": {
-            "name": "Request Failure Penalization Enabled",
-            "displayName": "Request Failure Penalization Enabled",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Body Attribute Size": {
-            "name": "Response Body Attribute Size",
-            "displayName": "Response Body Attribute Size",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "SSL Context Service": {
-            "name": "SSL Context Service",
-            "displayName": "SSL Context Service",
-            "identifiesControllerService": true,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Generation Required": {
-            "name": "Response Generation Required",
-            "displayName": "Response Generation Required",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request User-Agent": {
-            "name": "Request User-Agent",
-            "displayName": "Request User-Agent",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Header Request Attributes Enabled": {
-            "name": "Response Header Request Attributes Enabled",
-            "displayName": "Response Header Request Attributes Enabled",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "HTTP Method": {
-            "name": "HTTP Method",
-            "displayName": "HTTP Method",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Username": {
-            "name": "Request Username",
-            "displayName": "Request Username",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Content-Type": {
-            "name": "Request Content-Type",
-            "displayName": "Request Content-Type",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Body Attribute Name": {
-            "name": "Response Body Attribute Name",
-            "displayName": "Response Body Attribute Name",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Digest Authentication Enabled": {
-            "name": "Request Digest Authentication Enabled",
-            "displayName": "Request Digest Authentication Enabled",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Request Multipart Form-Data Name": {
-            "name": "Request Multipart Form-Data Name",
-            "displayName": "Request Multipart Form-Data Name",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Cache Size": {
-            "name": "Response Cache Size",
-            "displayName": "Response Cache Size",
-            "identifiesControllerService": false,
-            "sensitive": false,
-            "dynamic": false
-          },
-          "Response Body Ignored": {
-            "name": "Response Body Ignored",
-            "displayName": "Response Body Ignored",
+          "Content Output Strategy": {
+            "name": "Content Output Strategy",
+            "displayName": "Content Output Strategy",
             "identifiesControllerService": false,
             "sensitive": false,
             "dynamic": false
@@ -327,11 +671,7 @@
         "runDurationMillis": 0,
         "concurrentlySchedulableTaskCount": 1,
         "autoTerminatedRelationships": [
-          "Response",
-          "No Retry",
-          "Retry",
-          "Original",
-          "Failure"
+          "success"
         ],
         "scheduledState": "ENABLED",
         "retryCount": 10,
@@ -339,16 +679,771 @@
         "backoffMechanism": "PENALIZE_FLOWFILE",
         "maxBackoffPeriod": "10 mins",
         "componentType": "PROCESSOR",
-        "groupIdentifier": "5c72bd48-4c20-3dfd-8791-24c75f326cf1"
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "b3e2a941-9aea-3f3b-82f1-54fe17f55fa2",
+        "instanceIdentifier": "b9a14f97-01a2-1000-0b0a-666ca09c942b",
+        "name": "Receive order",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.ListenHTTP",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "HTTP Headers for Attributes": null,
+          "Multipart Request Max Size": "1 MB",
+          "Authorized Issuer DN Pattern": ".*",
+          "Listening Port for Health Check Requests": null,
+          "Request Header Maximum Size": "8 KB",
+          "Maximum Thread Pool Size": "200",
+          "Multipart Read Buffer Size": "512 KB",
+          "Record Reader": null,
+          "HTTP Protocols": "HTTP_1_1",
+          "Authorized Subject DN Pattern": ".*",
+          "Base Path": "orders",
+          "SSL Context Service": null,
+          "Max Unconfirmed Flowfile Time": "60 secs",
+          "Return Code": "200",
+          "Record Writer": null,
+          "Listening Port": "8081",
+          "Client Authentication": "AUTO"
+        },
+        "propertyDescriptors": {
+          "HTTP Headers for Attributes": {
+            "name": "HTTP Headers for Attributes",
+            "displayName": "HTTP Headers for Attributes",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Multipart Request Max Size": {
+            "name": "Multipart Request Max Size",
+            "displayName": "Multipart Request Max Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Authorized Issuer DN Pattern": {
+            "name": "Authorized Issuer DN Pattern",
+            "displayName": "Authorized Issuer DN Pattern",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Listening Port for Health Check Requests": {
+            "name": "Listening Port for Health Check Requests",
+            "displayName": "Listening Port for Health Check Requests",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "listenPortDefinition": {
+              "transportProtocol": "TCP",
+              "applicationProtocols": [
+                "http/1.1",
+                "h2"
+              ]
+            }
+          },
+          "Request Header Maximum Size": {
+            "name": "Request Header Maximum Size",
+            "displayName": "Request Header Maximum Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Maximum Thread Pool Size": {
+            "name": "Maximum Thread Pool Size",
+            "displayName": "Maximum Thread Pool Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Multipart Read Buffer Size": {
+            "name": "Multipart Read Buffer Size",
+            "displayName": "Multipart Read Buffer Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Record Reader": {
+            "name": "Record Reader",
+            "displayName": "Record Reader",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "HTTP Protocols": {
+            "name": "HTTP Protocols",
+            "displayName": "HTTP Protocols",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Authorized Subject DN Pattern": {
+            "name": "Authorized Subject DN Pattern",
+            "displayName": "Authorized Subject DN Pattern",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Base Path": {
+            "name": "Base Path",
+            "displayName": "Base Path",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "SSL Context Service": {
+            "name": "SSL Context Service",
+            "displayName": "SSL Context Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Unconfirmed Flowfile Time": {
+            "name": "Max Unconfirmed Flowfile Time",
+            "displayName": "Max Unconfirmed Flowfile Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Return Code": {
+            "name": "Return Code",
+            "displayName": "Return Code",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Record Writer": {
+            "name": "Record Writer",
+            "displayName": "Record Writer",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Listening Port": {
+            "name": "Listening Port",
+            "displayName": "Listening Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "listenPortDefinition": {
+              "transportProtocol": "TCP",
+              "applicationProtocols": [
+                "http/1.1",
+                "h2"
+              ]
+            }
+          },
+          "Client Authentication": {
+            "name": "Client Authentication",
+            "displayName": "Client Authentication",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "8af0cc4b-9af5-35b8-92a2-58f7e774c8ee",
+        "instanceIdentifier": "b9a1501d-01a2-1000-4506-4f4c51502cf9",
+        "name": "Count retry",
+        "comments": "",
+        "position": {
+          "x": 500.0,
+          "y": 650.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Delete Attributes Expression": null,
+          "Store State": "Do not store state",
+          "retry.count": "${retry.count:replaceNull(0):plus(1)}",
+          "Cache Value Lookup Cache Size": "100",
+          "Stateful Variables Initial Value": null
+        },
+        "propertyDescriptors": {
+          "Delete Attributes Expression": {
+            "name": "Delete Attributes Expression",
+            "displayName": "Delete Attributes Expression",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Store State": {
+            "name": "Store State",
+            "displayName": "Store State",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "retry.count": {
+            "name": "retry.count",
+            "displayName": "retry.count",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": true
+          },
+          "Cache Value Lookup Cache Size": {
+            "name": "Cache Value Lookup Cache Size",
+            "displayName": "Cache Value Lookup Cache Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Stateful Variables Initial Value": {
+            "name": "Stateful Variables Initial Value",
+            "displayName": "Stateful Variables Initial Value",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 25,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "4b40bde7-d4e7-3cd7-91a9-180846a2fd9b",
+        "instanceIdentifier": "b9a15036-01a2-1000-95d9-0082dd6c808e",
+        "name": "Save rejected order",
+        "comments": "",
+        "position": {
+          "x": -600.0,
+          "y": 250.0
+        },
+        "type": "org.apache.nifi.processors.standard.PutFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Group": null,
+          "Owner": null,
+          "Create Missing Directories": "true",
+          "Permissions": null,
+          "Maximum File Count": null,
+          "Last Modified Time": null,
+          "Directory": "#{rejected_dir}/${now():format(\"yyyy-MM-dd\")}",
+          "Conflict Resolution Strategy": "fail"
+        },
+        "propertyDescriptors": {
+          "Group": {
+            "name": "Group",
+            "displayName": "Group",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Owner": {
+            "name": "Owner",
+            "displayName": "Owner",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Create Missing Directories": {
+            "name": "Create Missing Directories",
+            "displayName": "Create Missing Directories",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Permissions": {
+            "name": "Permissions",
+            "displayName": "Permissions",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Maximum File Count": {
+            "name": "Maximum File Count",
+            "displayName": "Maximum File Count",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Last Modified Time": {
+            "name": "Last Modified Time",
+            "displayName": "Last Modified Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Directory": {
+            "name": "Directory",
+            "displayName": "Directory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Conflict Resolution Strategy": {
+            "name": "Conflict Resolution Strategy",
+            "displayName": "Conflict Resolution Strategy",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success",
+          "failure"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
       }
     ],
     "inputPorts": [],
     "outputPorts": [],
-    "connections": [],
+    "connections": [
+      {
+        "identifier": "841cf8e9-8c24-3da3-a022-3e92c4ec708a",
+        "instanceIdentifier": "b9a150bb-01a2-1000-b537-6d70d2752f97",
+        "source": {
+          "id": "905231c7-68e4-330f-a5b5-729d499cc972",
+          "type": "FUNNEL",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Funnel",
+          "comments": "",
+          "instanceIdentifier": "b9a14fc7-01a2-1000-797e-4562b224b5b0"
+        },
+        "destination": {
+          "id": "610ace5f-6484-3014-938c-3e8d6ebabdaa",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Find customer",
+          "comments": "",
+          "instanceIdentifier": "b9a14fd7-01a2-1000-e202-ff33d85d697c"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          ""
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "2753ea58-7531-3d09-83cc-8384b498538c",
+        "instanceIdentifier": "b9a150c8-01a2-1000-4437-9142f9672c85",
+        "source": {
+          "id": "8af0cc4b-9af5-35b8-92a2-58f7e774c8ee",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Count retry",
+          "comments": "",
+          "instanceIdentifier": "b9a1501d-01a2-1000-4506-4f4c51502cf9"
+        },
+        "destination": {
+          "id": "905231c7-68e4-330f-a5b5-729d499cc972",
+          "type": "FUNNEL",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Funnel",
+          "comments": "",
+          "instanceIdentifier": "b9a14fc7-01a2-1000-797e-4562b224b5b0"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "72df5a31-e73c-3fc3-a09d-3b3d1cdc38bf",
+        "instanceIdentifier": "b9a150b3-01a2-1000-8145-49d7cd45fd01",
+        "source": {
+          "id": "e39f60cf-9107-37f2-938c-5a8de2a978cf",
+          "type": "OUTPUT_PORT",
+          "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+          "name": "rejected orders",
+          "instanceIdentifier": "b9a15060-01a2-1000-a30a-616922b0989b"
+        },
+        "destination": {
+          "id": "4b40bde7-d4e7-3cd7-91a9-180846a2fd9b",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Save rejected order",
+          "comments": "",
+          "instanceIdentifier": "b9a15036-01a2-1000-95d9-0082dd6c808e"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          ""
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "00383af0-5d8d-3e26-8737-669c6876687c",
+        "instanceIdentifier": "b9a15093-01a2-1000-4727-33b0f3d61e2a",
+        "source": {
+          "id": "b3e2a941-9aea-3f3b-82f1-54fe17f55fa2",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Receive order",
+          "comments": "",
+          "instanceIdentifier": "b9a14f97-01a2-1000-0b0a-666ca09c942b"
+        },
+        "destination": {
+          "id": "84527d3a-54f1-3109-a275-7a1a909fe367",
+          "type": "INPUT_PORT",
+          "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+          "name": "orders",
+          "instanceIdentifier": "b9a15046-01a2-1000-4770-ef1db274b3b1"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "1aa2d9ac-5288-3f30-9b96-055b1b63fee8",
+        "instanceIdentifier": "b9a150ac-01a2-1000-29d3-0ecd1bc4667d",
+        "source": {
+          "id": "fc6838ce-eb82-346b-b1c1-3d90ccb4beae",
+          "type": "OUTPUT_PORT",
+          "groupId": "c0087ab9-87a2-35d0-909a-2b7fcdf514d0",
+          "name": "valid orders",
+          "instanceIdentifier": "b9a15056-01a2-1000-03ef-2cf116230a86"
+        },
+        "destination": {
+          "id": "905231c7-68e4-330f-a5b5-729d499cc972",
+          "type": "FUNNEL",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Funnel",
+          "comments": "",
+          "instanceIdentifier": "b9a14fc7-01a2-1000-797e-4562b224b5b0"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          ""
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      },
+      {
+        "identifier": "7cdfde38-c28f-3cde-8435-c9660497c503",
+        "instanceIdentifier": "b9a150c1-01a2-1000-22f8-0960c563d4c1",
+        "source": {
+          "id": "610ace5f-6484-3014-938c-3e8d6ebabdaa",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Find customer",
+          "comments": "",
+          "instanceIdentifier": "b9a14fd7-01a2-1000-e202-ff33d85d697c"
+        },
+        "destination": {
+          "id": "8af0cc4b-9af5-35b8-92a2-58f7e774c8ee",
+          "type": "PROCESSOR",
+          "groupId": "38389146-9f75-336b-8332-6fad1840bfae",
+          "name": "Count retry",
+          "comments": "",
+          "instanceIdentifier": "b9a1501d-01a2-1000-4506-4f4c51502cf9"
+        },
+        "labelIndex": 1,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      }
+    ],
     "labels": [],
-    "funnels": [],
-    "controllerServices": [],
-    "parameterContextName": "ENC-01 http-url-partial-parameter",
+    "funnels": [
+      {
+        "identifier": "905231c7-68e4-330f-a5b5-729d499cc972",
+        "instanceIdentifier": "b9a14fc7-01a2-1000-797e-4562b224b5b0",
+        "position": {
+          "x": 150.0,
+          "y": 520.0
+        },
+        "componentType": "FUNNEL",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      }
+    ],
+    "controllerServices": [
+      {
+        "identifier": "4856f69e-15c2-38ef-a140-93b3ff3e6d11",
+        "instanceIdentifier": "b9a14ee1-01a2-1000-6140-11960f6a08c4",
+        "name": "Orders database",
+        "comments": "",
+        "type": "org.apache.nifi.dbcp.DBCPConnectionPool",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-dbcp-service-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Maximum Idle Connections": "8",
+          "Database Driver Locations": null,
+          "Max Wait Time": "500 millis",
+          "Database Driver Class Name": "org.postgresql.Driver",
+          "Minimum Idle Connections": "0",
+          "Kerberos User Service": null,
+          "Max Total Connections": "8",
+          "Validation Query": null,
+          "Database Password Provider": null,
+          "Database Connection URL": "jdbc:postgresql://#{db_host}:5432/#{db_name}",
+          "Password Source": "PASSWORD",
+          "Time Between Eviction Runs": "-1",
+          "Database User": null,
+          "Soft Minimum Evictable Idle Time": "-1",
+          "Maximum Connection Lifetime": "-1",
+          "Minimum Evictable Idle Time": "30 mins"
+        },
+        "propertyDescriptors": {
+          "Maximum Idle Connections": {
+            "name": "Maximum Idle Connections",
+            "displayName": "Maximum Idle Connections",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Database Driver Locations": {
+            "name": "Database Driver Locations",
+            "displayName": "Database Driver Locations",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "MULTIPLE",
+              "resourceTypes": [
+                "FILE",
+                "DIRECTORY",
+                "URL"
+              ]
+            }
+          },
+          "Max Wait Time": {
+            "name": "Max Wait Time",
+            "displayName": "Max Wait Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Database Driver Class Name": {
+            "name": "Database Driver Class Name",
+            "displayName": "Database Driver Class Name",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Minimum Idle Connections": {
+            "name": "Minimum Idle Connections",
+            "displayName": "Minimum Idle Connections",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Kerberos User Service": {
+            "name": "Kerberos User Service",
+            "displayName": "Kerberos User Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Total Connections": {
+            "name": "Max Total Connections",
+            "displayName": "Max Total Connections",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Validation Query": {
+            "name": "Validation Query",
+            "displayName": "Validation Query",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Database Password Provider": {
+            "name": "Database Password Provider",
+            "displayName": "Database Password Provider",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Database Connection URL": {
+            "name": "Database Connection URL",
+            "displayName": "Database Connection URL",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Password Source": {
+            "name": "Password Source",
+            "displayName": "Password Source",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Time Between Eviction Runs": {
+            "name": "Time Between Eviction Runs",
+            "displayName": "Time Between Eviction Runs",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Database User": {
+            "name": "Database User",
+            "displayName": "Database User",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Soft Minimum Evictable Idle Time": {
+            "name": "Soft Minimum Evictable Idle Time",
+            "displayName": "Soft Minimum Evictable Idle Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Maximum Connection Lifetime": {
+            "name": "Maximum Connection Lifetime",
+            "displayName": "Maximum Connection Lifetime",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Minimum Evictable Idle Time": {
+            "name": "Minimum Evictable Idle Time",
+            "displayName": "Minimum Evictable Idle Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Password": {
+            "name": "Password",
+            "displayName": "Password",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          }
+        },
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.dbcp.DBCPService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-standard-services-api-nar",
+              "version": "2.8.0"
+            }
+          }
+        ],
+        "scheduledState": "DISABLED",
+        "bulletinLevel": "WARN",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "38389146-9f75-336b-8332-6fad1840bfae"
+      }
+    ],
+    "parameterContextName": "Order intake",
     "defaultFlowFileExpiration": "0 sec",
     "defaultBackPressureObjectThreshold": 10000,
     "defaultBackPressureDataSizeThreshold": "1 GB",
@@ -362,14 +1457,62 @@
   },
   "externalControllerServices": {},
   "parameterContexts": {
-    "ENC-01 http-url-partial-parameter": {
-      "name": "ENC-01 http-url-partial-parameter",
+    "Order intake defaults": {
+      "name": "Order intake defaults",
       "parameters": [
         {
-          "name": "warehouse_base_url",
+          "name": "rejected_dir",
           "sensitive": false,
           "provided": false,
-          "value": "http://warehouse.example.invalid/api"
+          "value": "/data/rejected"
+        },
+        {
+          "name": "db_host",
+          "sensitive": false,
+          "provided": false,
+          "value": "localhost"
+        }
+      ],
+      "inheritedParameterContexts": [],
+      "componentType": "PARAMETER_CONTEXT"
+    },
+    "Order intake": {
+      "name": "Order intake",
+      "parameters": [
+        {
+          "name": "db_name",
+          "sensitive": false,
+          "provided": false,
+          "value": "orders"
+        }
+      ],
+      "inheritedParameterContexts": [
+        "Order intake environment",
+        "Order intake defaults"
+      ],
+      "componentType": "PARAMETER_CONTEXT"
+    },
+    "Order intake validation": {
+      "name": "Order intake validation",
+      "parameters": [
+        {
+          "name": "customer_path",
+          "sensitive": false,
+          "provided": false,
+          "value": "$.customer.id"
+        }
+      ],
+      "inheritedParameterContexts": [],
+      "componentType": "PARAMETER_CONTEXT"
+    },
+    "Order intake environment": {
+      "name": "Order intake environment",
+      "parameters": [
+        {
+          "name": "db_host",
+          "sensitive": false,
+          "provided": false,
+          "value": "db.example.invalid"
         }
       ],
       "inheritedParameterContexts": [],
