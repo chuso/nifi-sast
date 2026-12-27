@@ -1,7 +1,7 @@
 # Architecture decision records
 
 Each record describes one significant decision: its context, the decision and its consequences.
-Records are never rewritten; a later record supersedes an earlier one when a decision changes.
+Each topic has a single record, which is updated when the decision changes.
 
 | # | Decision |
 |---|---|

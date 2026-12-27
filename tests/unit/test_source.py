@@ -6,6 +6,7 @@ from nifi_sast.errors import InvalidFlowFileError
 from nifi_sast.source import LineIndex, load_flow_file
 
 FLOWS = Path(__file__).parents[1] / "flows"
+FORMATS = Path(__file__).parents[1] / "formats"
 
 
 class TestLineIndex:
@@ -46,7 +47,7 @@ class TestLoadFlowFile:
         assert flow_file.lines.line_of(("flowContents", "processors", 0, "name")) > 1
 
     def test_loads_git_registry_snapshot(self) -> None:
-        flow_file = load_flow_file(FLOWS / "ENC-01" / "git-http-url-literal.json")
+        flow_file = load_flow_file(FORMATS / "git-snapshot.json")
 
         assert flow_file.data["flowContents"]["identifier"] == "flow-contents-group"
 

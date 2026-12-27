@@ -8,15 +8,26 @@ from typing import Any
 from nifi_sast.model import Component, Flow, ParameterContext, build_flow
 from nifi_sast.source import load_flow_file
 
-ENC01 = Path(__file__).parents[1] / "flows" / "ENC-01"
+FORMATS = Path(__file__).parents[1] / "formats"
 
 
 def test_downloaded_flow_and_git_snapshot_have_equivalent_models() -> None:
-    downloaded = build_flow(load_flow_file(ENC01 / "http-url-partial-parameter.json"))
-    snapshot = build_flow(load_flow_file(ENC01 / "git-http-url-partial-parameter.json"))
+    downloaded = build_flow(load_flow_file(FORMATS / "downloaded.json"))
+    snapshot = build_flow(load_flow_file(FORMATS / "git-snapshot.json"))
 
     assert downloaded.components
     assert _comparable(downloaded) == _comparable(snapshot)
+
+
+def test_values_removed_from_a_git_snapshot_are_unknown() -> None:
+    flow = build_flow(load_flow_file(FORMATS / "git-snapshot-values-removed.json"))
+    (processor,) = flow.processors
+
+    url = flow.resolve(processor, "HTTP URL")
+
+    assert url is not None
+    assert url.text is None
+    assert [parameter.name for parameter in url.parameters] == ["warehouse_base_url"]
 
 
 def _comparable(flow: Flow) -> dict[str, Any]:

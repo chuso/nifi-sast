@@ -3,9 +3,9 @@
 ## Context
 
 The tool reads downloaded flow definitions and Git registry snapshots (ADR 0006), and rules only
-see the flow model. The formats differ in one detail that reached the properties of components:
-a downloaded flow lists the properties without a value as `null`, and a Git snapshot omits them.
-A rule that checked whether a property is present would behave differently in each format.
+see the flow model. The formats differ in how they represent a property without a value: a
+downloaded flow lists it as `null`, and a Git snapshot omits it. A rule that checks whether a
+property is present would behave differently in each format.
 
 Testing every rule in both formats would catch such differences, but it would mostly test the
 reader again, and every snapshot has to be committed by NiFi to a Git provider.
@@ -14,12 +14,12 @@ reader again, and every snapshot has to be committed by NiFi to a Git provider.
 
 - The model only keeps the properties that have a value, so "not set" has one representation. An
   empty string is a value.
-- An acceptance test loads the same flow in both formats and checks that the models are
-  equivalent. It ignores positions in the file and the identifier and name of the root Process
-  Group, which the Git format changes.
-- Rule test flows use the downloaded format. The existing ENC-01 Git snapshots are kept as
-  end-to-end tests, including the one without parameter values, where information is missing and
-  not just written differently.
+- `tests/flows/<RULE>` contains the test flows of each rule, only as downloaded flow definitions.
+- `tests/formats` contains the same flow in every supported format, including a Git snapshot
+  without parameter values. These flows test how files are read and do not belong to any rule.
+- An acceptance test checks that the downloaded flow and the Git snapshot produce equivalent
+  models. It ignores positions in the file and the identifier and name of the root Process Group,
+  which the Git format changes.
 
 ## Consequences
 
@@ -27,5 +27,7 @@ reader again, and every snapshot has to be committed by NiFi to a Git provider.
   format does not allow it either.
 - A finding about a property that is not set has no line of its own and is located at the
   component.
+- Rules are not run end to end on Git snapshots: the equivalence test covers the step from file to
+  model, and rules only see the model.
 - The equivalence test covers what its flow contains: one Processor and one parameter. When the
   model gains connections, ports and funnels, it needs a flow that uses them.

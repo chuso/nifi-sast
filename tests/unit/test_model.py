@@ -4,7 +4,7 @@ from nifi_sast.model import ComponentKind, build_flow
 from nifi_sast.source import load_flow_file
 from tests.unit.flow_builders import context, flow_file, group, processor
 
-FLOWS = Path(__file__).parents[1] / "flows"
+FORMATS = Path(__file__).parents[1] / "formats"
 
 
 class TestStructure:
@@ -48,7 +48,7 @@ class TestStructure:
         )
 
     def test_reads_git_registry_snapshots(self) -> None:
-        flow = build_flow(load_flow_file(FLOWS / "ENC-01" / "git-http-url-literal.json"))
+        flow = build_flow(load_flow_file(FORMATS / "git-snapshot.json"))
 
         (component,) = flow.processors
         assert component.name == "Check stock"
