@@ -61,6 +61,10 @@ class Component:
     def short_type(self) -> str:
         return self.type.rsplit(".", 1)[-1]
 
+    @property
+    def type_path(self) -> JsonPath:
+        return (*self.path, "type")
+
     def property_path(self, name: str) -> JsonPath:
         return (*self.path, "properties", name)
 

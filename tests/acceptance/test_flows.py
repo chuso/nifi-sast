@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from nifi_sast.config import Config
+from nifi_sast.findings import Finding
 from nifi_sast.scan import scan
 
 FLOWS = Path(__file__).parents[1] / "flows"
@@ -24,18 +25,19 @@ def _cases() -> list[Any]:
     return cases
 
 
+def _describe(finding: Finding) -> dict[str, str]:
+    """The finding as written in expected.yml: ``property`` only if it is about a property."""
+    description = {"rule": finding.rule_id, "component": finding.component.name}
+    if finding.property_name is not None:
+        description["property"] = finding.property_name
+    return description
+
+
 @pytest.mark.parametrize(("flow", "expected"), _cases())
 def test_flow_produces_expected_findings(flow: Path, expected: list[dict[str, str]]) -> None:
     report = scan([flow], Config())
 
-    actual = [
-        {
-            "rule": result.finding.rule_id,
-            "component": result.finding.component.name,
-            "property": result.finding.property_name,
-        }
-        for result in report.results
-    ]
+    actual = [_describe(result.finding) for result in report.results]
     assert sorted(actual, key=str) == sorted(expected, key=str)
 
 
