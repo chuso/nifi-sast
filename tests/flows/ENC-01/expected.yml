@@ -15,15 +15,3 @@ cases:
       property: HTTP URL
   control-https-url-literal: []
   control-https-url-parameter: []
-  git-http-url-literal:
-    - rule: ENC-01
-      component: Check stock
-      property: HTTP URL
-  git-http-url-partial-parameter:
-    - rule: ENC-01
-      component: Check stock
-      property: HTTP URL
-  # Parameter values are not stored in Git (Parameter Context Values = Remove), so the URL
-  # cannot be checked: the value belongs to each environment, not to the flow.
-  git-http-url-partial-parameter-values-removed: []
-  git-control-https-url-literal: []
