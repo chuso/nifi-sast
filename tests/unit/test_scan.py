@@ -5,9 +5,11 @@ import pytest
 from nifi_sast.config import Config, Silence
 from nifi_sast.errors import InvalidFlowFileError, NifiSastError
 from nifi_sast.findings import Severity
+from nifi_sast.model import Component
 from nifi_sast.scan import discover_flow_files, scan
 
 ENC01 = Path(__file__).parents[1] / "flows" / "ENC-01"
+EXEC01 = Path(__file__).parents[1] / "flows" / "EXEC-01"
 NOTIFY_LOGISTICS = "ae69194f-4d3f-3d76-b681-b4ebffa3fbfd"
 
 
@@ -57,7 +59,12 @@ class TestScan:
             scan([tmp_path], Config())
 
     def test_silenced_findings_are_kept_but_marked(self) -> None:
-        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Internal network")
+        silence = Silence(
+            rule="ENC-01",
+            component=NOTIFY_LOGISTICS,
+            property_name="HTTP URL",
+            reason="Internal network",
+        )
         report = scan([ENC01 / "http-url-literal.json"], Config(silence=[silence]))
 
         (result,) = report.results
@@ -65,10 +72,39 @@ class TestScan:
         assert report.active_results == []
 
     def test_silence_requires_rule_and_component_to_match(self) -> None:
-        silence = Silence(rule="ENC-99", component=NOTIFY_LOGISTICS, reason="Other rule")
+        silence = Silence(
+            rule="ENC-99", component=NOTIFY_LOGISTICS, property_name="HTTP URL", reason="Other rule"
+        )
         report = scan([ENC01 / "http-url-literal.json"], Config(silence=[silence]))
 
         assert len(report.active_results) == 1
+
+
+class TestSilenceProperties:
+    @pytest.mark.parametrize("property_name", [None, "Request Body"])
+    def test_finding_about_a_property_needs_that_property(self, property_name: str | None) -> None:
+        silence = Silence(
+            rule="ENC-01", component=NOTIFY_LOGISTICS, property_name=property_name, reason="r"
+        )
+        report = scan([ENC01 / "http-url-literal.json"], Config(silence=[silence]))
+
+        assert len(report.active_results) == 1
+
+    @pytest.mark.parametrize(("property_name", "active"), [(None, 0), ("Command Path", 1)])
+    def test_finding_about_a_component_has_no_property(
+        self, property_name: str | None, active: int
+    ) -> None:
+        flow = EXEC01 / "execute-stream-command.json"
+        (result,) = scan([flow], Config()).results
+        assert isinstance(result.finding.subject, Component)
+        silence = Silence(
+            rule="EXEC-01",
+            component=result.finding.subject.identifier,
+            property_name=property_name,
+            reason="r",
+        )
+
+        assert len(scan([flow], Config(silence=[silence])).active_results) == active
 
 
 class TestExitCode:
@@ -84,6 +120,8 @@ class TestExitCode:
         assert scan([ENC01 / "http-url-literal.json"], config).exit_code == 0
 
     def test_zero_when_findings_are_silenced(self) -> None:
-        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Accepted")
+        silence = Silence(
+            rule="ENC-01", component=NOTIFY_LOGISTICS, property_name="HTTP URL", reason="Accepted"
+        )
 
         assert scan([ENC01 / "http-url-literal.json"], Config(silence=[silence])).exit_code == 0

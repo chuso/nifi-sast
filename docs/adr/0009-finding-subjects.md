@@ -17,9 +17,14 @@ identifies them by name within their Parameter Context, and exported flows conta
   location, as in ENC-01.
 - A parameter is identified by its Parameter Context and its name, both to silence findings
   (`parameter-context` and `parameter`) and in SARIF fingerprints.
+- A finding about a component can also be about one of its properties. An entry that silences it
+  must name the `property`; an entry without it only covers findings about the component as a
+  whole, such as those of EXEC-01. Otherwise, accepting a problem in one property would also hide
+  those added later to other properties of the same component.
 
 ## Consequences
 
+- Each affected property is a separate finding, with its own line, fingerprint and silence entry.
 - Renaming a parameter or its context makes its findings new and stops silencing them.
 - A Parameter Context used by several flows is exported with each of them, so a finding about it
   appears once per file. A single `silence` entry covers all of them.

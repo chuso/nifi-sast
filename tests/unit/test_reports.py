@@ -50,7 +50,9 @@ class TestText:
         assert output.strip() == "No findings in 1 file."
 
     def test_hides_silenced_findings_but_counts_them(self) -> None:
-        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Accepted")
+        silence = Silence(
+            rule="ENC-01", component=NOTIFY_LOGISTICS, property_name="HTTP URL", reason="Accepted"
+        )
         output = render_text(
             report_for("http-url-literal", config=Config(silence=[silence])), base=ROOT
         )
@@ -62,7 +64,12 @@ class TestText:
 class TestSarif:
     @pytest.fixture
     def sarif(self) -> dict[str, Any]:
-        silence = Silence(rule="ENC-01", component=NOTIFY_LOGISTICS, reason="Accepted risk")
+        silence = Silence(
+            rule="ENC-01",
+            component=NOTIFY_LOGISTICS,
+            property_name="HTTP URL",
+            reason="Accepted risk",
+        )
         report = report_for(
             "http-url-literal",
             "http-url-partial-parameter",

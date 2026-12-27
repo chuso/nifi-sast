@@ -21,6 +21,7 @@ def test_reads_configuration_file(tmp_path: Path) -> None:
         "silence:\n"
         "  - rule: ENC-01\n"
         "    component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf\n"
+        "    property: HTTP URL\n"
         "    reason: Legacy endpoint inside the internal network\n",
         encoding="utf-8",
     )
@@ -29,6 +30,7 @@ def test_reads_configuration_file(tmp_path: Path) -> None:
 
     assert config.fail_on is Severity.ERROR
     assert config.silence[0].component == "3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf"
+    assert config.silence[0].property_name == "HTTP URL"
 
 
 def test_reason_is_mandatory(tmp_path: Path) -> None:
@@ -65,6 +67,8 @@ def test_silences_a_parameter(tmp_path: Path) -> None:
         "    parameter-context: c\n",
         "    component: x\n    parameter-context: c\n    parameter: p\n",
         "    component: x\n    parameter: p\n",
+        "    property: y\n",
+        "    property: y\n    parameter-context: c\n    parameter: p\n",
     ],
 )
 def test_silence_needs_either_a_component_or_a_parameter(tmp_path: Path, subject: str) -> None:

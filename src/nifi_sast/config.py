@@ -22,6 +22,11 @@ class Silence(StrictModel):
     component: str | None = Field(
         default=None, description="Identifier of the Processor or Controller Service"
     )
+    property_name: str | None = Field(
+        default=None,
+        alias="property",
+        description="Property of the component, required if the finding is about a property",
+    )
     parameter_context: str | None = Field(default=None, alias="parameter-context")
     parameter: str | None = None
     reason: str = Field(min_length=1)
@@ -30,9 +35,14 @@ class Silence(StrictModel):
     def _has_one_subject(self) -> Self:
         parameter_fields = [self.parameter_context is not None, self.parameter is not None]
         is_component = self.component is not None and not any(parameter_fields)
-        is_parameter = self.component is None and all(parameter_fields)
+        is_parameter = (
+            self.component is None and self.property_name is None and all(parameter_fields)
+        )
         if not (is_component or is_parameter):
-            raise ValueError("needs either 'component' or both 'parameter-context' and 'parameter'")
+            raise ValueError(
+                "needs either 'component' or both 'parameter-context' and 'parameter'; "
+                "'property' can only be used with 'component'"
+            )
         return self
 
     def covers(self, finding: Finding) -> bool:
@@ -40,7 +50,12 @@ class Silence(StrictModel):
             return False
         subject = finding.subject
         if isinstance(subject, Component):
-            return self.component == subject.identifier
+            # An entry without a property must not hide findings about properties: it would also
+            # silence problems added to the component later.
+            return (self.component, self.property_name) == (
+                subject.identifier,
+                finding.property_name,
+            )
         return (self.parameter_context, self.parameter) == (subject.context, subject.name)
 
 

@@ -63,6 +63,7 @@ fail-on: warning
 silence:
   - rule: ENC-01
     component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf  # identifier of the Processor
+    property: HTTP URL  # required if the finding is about a property
     reason: Legacy endpoint only reachable inside the internal network
 ```
 
