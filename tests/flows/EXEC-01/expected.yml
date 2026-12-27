@@ -1,0 +1,21 @@
+# Expected findings for each EXEC-01 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding. EXEC-01 reports the component as a
+# whole, so its findings have no property.
+cases:
+  execute-stream-command:
+    - rule: EXEC-01
+      component: Convert to PDF
+  execute-script-nested:
+    - rule: EXEC-01
+      component: Add order total
+  jolt-transform-json:
+    - rule: EXEC-01
+      component: Rename customer fields
+  scripted-filter-record:
+    - rule: EXEC-01
+      component: Keep paid orders
+  controller-service:
+    - rule: EXEC-01
+      component: Legacy format reader
+  control-other-restriction: []
+  control-not-restricted: []

@@ -76,10 +76,11 @@ class TestSarif:
 
     def test_describes_rules(self, sarif: dict[str, Any]) -> None:
         driver = sarif["runs"][0]["tool"]["driver"]
-        (rule,) = driver["rules"]
+        rules = {rule["id"]: rule for rule in driver["rules"]}
+        rule = rules["ENC-01"]
 
         assert driver["name"] == "nifi-sast"
-        assert rule["id"] == "ENC-01"
+        assert set(rules) == {"EXEC-01", "ENC-01"}
         assert rule["defaultConfiguration"]["level"] == "warning"
         assert "external/cwe/cwe-319" in rule["properties"]["tags"]
         assert rule["properties"]["security-severity"] == "5.5"

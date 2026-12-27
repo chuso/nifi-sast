@@ -1,11 +1,17 @@
 from typing import Any
 
-from nifi_sast.knowledge import Knowledge
 from nifi_sast.model import build_flow
 from nifi_sast.rules.enc01 import PlaintextHttpUrl
-from tests.unit.flow_builders import INVOKE_HTTP, context, flow_file, group, processor
+from tests.unit.flow_builders import (
+    INVOKE_HTTP,
+    context,
+    flow_file,
+    group,
+    knowledge,
+    processor,
+)
 
-KNOWLEDGE = Knowledge(client_url_properties={INVOKE_HTTP: ["HTTP URL"]})
+KNOWLEDGE = knowledge(client_url_properties={INVOKE_HTTP: ["HTTP URL"]})
 
 
 def check(root: dict[str, Any], contexts: list[dict[str, Any]] | None = None) -> list[str]:

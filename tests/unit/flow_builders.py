@@ -6,9 +6,16 @@ import json
 from pathlib import Path
 from typing import Any
 
+from nifi_sast.knowledge import Knowledge
 from nifi_sast.source import FlowFile, LineIndex
 
 INVOKE_HTTP = "org.apache.nifi.processors.standard.InvokeHTTP"
+
+
+def knowledge(**fields: Any) -> Knowledge:
+    """Component knowledge with only the given fields; the rest is empty."""
+    empty: dict[str, Any] = {"client_url_properties": {}, "execute_code_components": []}
+    return Knowledge(**(empty | fields))
 
 
 def processor(

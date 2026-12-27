@@ -20,6 +20,16 @@ class Rule(ABC):
     def check(self, flow: Flow, knowledge: Knowledge) -> Iterator[Finding]:
         """Yield the findings of this rule in ``flow``."""
 
+    def finding_at_component(self, flow: Flow, component: Component, message: str) -> Finding:
+        """A finding about a component as a whole, located at the line of its type."""
+        return Finding(
+            rule_id=self.rule_id,
+            message=message,
+            component=component,
+            property_name=None,
+            location=Location(flow.file.path, flow.file.lines.line_of(component.type_path)),
+        )
+
     def finding_at_property(
         self,
         flow: Flow,
