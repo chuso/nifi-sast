@@ -30,6 +30,14 @@ class TestCatalog:
         assert rule.description
         assert rule.remediation
 
+    def test_packaged_catalog_describes_exec01(self) -> None:
+        rule = load_catalog().get("EXEC-01")
+
+        assert rule.severity is Severity.NOTE
+        assert rule.cwe == 749
+        assert rule.description
+        assert rule.remediation
+
     def test_unknown_rule_is_an_error(self) -> None:
         with pytest.raises(KeyError, match="NOPE-01"):
             load_catalog().get("NOPE-01")
@@ -49,3 +57,10 @@ class TestKnowledge:
         assert knowledge.client_url_properties[
             "org.apache.nifi.processors.standard.InvokeHTTP"
         ] == ["HTTP URL"]
+
+    def test_packaged_knowledge_lists_components_that_require_execute_code(self) -> None:
+        components = load_knowledge().execute_code_components
+
+        assert "org.apache.nifi.processors.standard.ExecuteProcess" in components
+        assert "org.apache.nifi.record.script.ScriptedReader" in components
+        assert "org.apache.nifi.processors.standard.PutFile" not in components

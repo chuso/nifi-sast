@@ -4,3 +4,25 @@
 client_url_properties:
   org.apache.nifi.processors.standard.InvokeHTTP:
     - HTTP URL
+
+# Processors and Controller Services that require the "execute code" permission (EXEC-01).
+# Source: component types reported by the REST API of NiFi 2.8.0. How to update it: ADR 0007.
+execute_code_components:
+  # Processors
+  - org.apache.nifi.processors.groovyx.ExecuteGroovyScript
+  - org.apache.nifi.processors.jolt.JoltTransformJSON
+  - org.apache.nifi.processors.jolt.JoltTransformRecord
+  - org.apache.nifi.processors.script.ExecuteScript
+  - org.apache.nifi.processors.script.InvokeScriptedProcessor
+  - org.apache.nifi.processors.script.ScriptedFilterRecord
+  - org.apache.nifi.processors.script.ScriptedPartitionRecord
+  - org.apache.nifi.processors.script.ScriptedTransformRecord
+  - org.apache.nifi.processors.script.ScriptedValidateRecord
+  - org.apache.nifi.processors.standard.ExecuteProcess
+  - org.apache.nifi.processors.standard.ExecuteStreamCommand
+  # Controller Services
+  - org.apache.nifi.lookup.script.ScriptedLookupService
+  - org.apache.nifi.lookup.script.SimpleScriptedLookupService
+  - org.apache.nifi.record.script.ScriptedReader
+  - org.apache.nifi.record.script.ScriptedRecordSetWriter
+  - org.apache.nifi.record.sink.script.ScriptedRecordSink

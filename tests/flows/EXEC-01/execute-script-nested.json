@@ -1,0 +1,150 @@
+{
+  "flowContents": {
+    "identifier": "32151580-11eb-309d-b6f3-337683336ef6",
+    "instanceIdentifier": "b79fe6e0-01a2-1000-89d8-fd0146278f35",
+    "name": "EXEC-01 execute-script-nested",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [
+      {
+        "identifier": "b0420e3d-d831-3f7b-a3ab-836e87e33f1d",
+        "instanceIdentifier": "b79fe6f4-01a2-1000-be63-a34e82cb796a",
+        "name": "Enrichment",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "processGroups": [],
+        "remoteProcessGroups": [],
+        "processors": [
+          {
+            "identifier": "afb3958e-2875-3156-89f4-0e6b392bd096",
+            "instanceIdentifier": "b79fe705-01a2-1000-fc58-93089401ff1a",
+            "name": "Add order total",
+            "comments": "",
+            "position": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "type": "org.apache.nifi.processors.script.ExecuteScript",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-scripting-nar",
+              "version": "2.8.0"
+            },
+            "properties": {
+              "Script File": null,
+              "Script Engine": "Groovy",
+              "Script Body": "def flowFile = session.get()\nif (flowFile != null) {\n    session.transfer(flowFile, REL_SUCCESS)\n}",
+              "Module Directory": null
+            },
+            "propertyDescriptors": {
+              "Script File": {
+                "name": "Script File",
+                "displayName": "Script File",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false,
+                "resourceDefinition": {
+                  "cardinality": "SINGLE",
+                  "resourceTypes": [
+                    "FILE"
+                  ]
+                }
+              },
+              "Script Engine": {
+                "name": "Script Engine",
+                "displayName": "Script Engine",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "Script Body": {
+                "name": "Script Body",
+                "displayName": "Script Body",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false
+              },
+              "Module Directory": {
+                "name": "Module Directory",
+                "displayName": "Module Directory",
+                "identifiesControllerService": false,
+                "sensitive": false,
+                "dynamic": false,
+                "resourceDefinition": {
+                  "cardinality": "MULTIPLE",
+                  "resourceTypes": [
+                    "FILE",
+                    "DIRECTORY"
+                  ]
+                }
+              }
+            },
+            "style": {},
+            "schedulingPeriod": "0 sec",
+            "schedulingStrategy": "TIMER_DRIVEN",
+            "executionNode": "ALL",
+            "penaltyDuration": "30 sec",
+            "yieldDuration": "1 sec",
+            "bulletinLevel": "WARN",
+            "runDurationMillis": 0,
+            "concurrentlySchedulableTaskCount": 1,
+            "autoTerminatedRelationships": [],
+            "scheduledState": "ENABLED",
+            "retryCount": 10,
+            "retriedRelationships": [],
+            "backoffMechanism": "PENALIZE_FLOWFILE",
+            "maxBackoffPeriod": "10 mins",
+            "componentType": "PROCESSOR",
+            "groupIdentifier": "b0420e3d-d831-3f7b-a3ab-836e87e33f1d"
+          }
+        ],
+        "inputPorts": [],
+        "outputPorts": [],
+        "connections": [],
+        "labels": [],
+        "funnels": [],
+        "controllerServices": [],
+        "defaultFlowFileExpiration": "0 sec",
+        "defaultBackPressureObjectThreshold": 10000,
+        "defaultBackPressureDataSizeThreshold": "1 GB",
+        "scheduledState": "ENABLED",
+        "executionEngine": "INHERITED",
+        "maxConcurrentTasks": 1,
+        "statelessFlowTimeout": "1 min",
+        "flowFileConcurrency": "UNBOUNDED",
+        "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+        "componentType": "PROCESS_GROUP",
+        "groupIdentifier": "32151580-11eb-309d-b6f3-337683336ef6"
+      }
+    ],
+    "remoteProcessGroups": [],
+    "processors": [],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

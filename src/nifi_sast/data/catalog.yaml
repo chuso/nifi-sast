@@ -1,6 +1,17 @@
 # Rule catalog. Each rule has an identifier, a SARIF-friendly name, a title, a severity
 # (note, warning or error, the SARIF levels), a CWE weakness and the texts shown to users.
 rules:
+  - id: EXEC-01
+    name: execute-code-component
+    title: "Component that requires the execute code permission"
+    severity: note
+    cwe: 749
+    description: >-
+      The component can run operating system commands or arbitrary code with the privileges of the
+      NiFi process. Changing one of its properties is enough to make it run different code.
+    remediation: >-
+      Replace it with a specific Processor if there is one for the task. If its use is justified,
+      review its configuration and silence the finding explicitly.
   - id: ENC-01
     name: plaintext-http-url
     title: "http:// URL in a client Processor"

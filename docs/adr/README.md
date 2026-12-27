@@ -11,3 +11,4 @@ Records are never rewritten; a later record supersedes an earlier one when a dec
 | [0004](0004-unknown-parameter-values.md) | Parameters without a value are unknown and never reported |
 | [0005](0005-exit-codes.md) | Exit codes 0, 1 and 2 |
 | [0006](0006-input-files.md) | Supported input files and what is not a flow |
+| [0007](0007-execute-code-components.md) | Components that require *execute code* are listed by type |

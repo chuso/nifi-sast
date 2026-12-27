@@ -10,12 +10,13 @@ that changes a flow, and locally before opening one. It understands NiFi: it res
 including inherited parameter contexts and partial references such as `#{base_url}/stock`, and
 reports the line of the affected property so that review tools show it next to the change.
 
-> Work in progress: the first rule is available and more are being added.
+> Work in progress: the first rules are available and more are being added.
 
 ## Rules
 
 | Rule | Detects | Severity | CWE |
 |---|---|---|---|
+| EXEC-01 | Processor or Controller Service that requires the *execute code* permission | note | CWE-749 |
 | ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
 
 ## Usage
@@ -37,6 +38,9 @@ directories, and a file that is not a NiFi flow is an error.
 | `-o`, `--output FILE` | Write the report to a file instead of stdout |
 | `--fail-on note\|warning\|error` | Lowest severity that fails the analysis |
 | `--config FILE` | Configuration file (default `.nifi-sast.yml` if it exists) |
+
+`note` findings, such as those of EXEC-01, point to components worth reviewing. They are reported
+but do not fail the analysis unless `--fail-on note` is used.
 
 ### Exit codes
 
