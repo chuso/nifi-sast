@@ -52,6 +52,16 @@ class ProcessGroup:
 
 
 @dataclass(frozen=True)
+class PropertyDescriptor:
+    """What NiFi says in the flow file about a property."""
+
+    sensitive: bool = False
+    dynamic: bool = False
+    """The property was added, and its name chosen, by the author of the flow."""
+    identifies_controller_service: bool = False
+
+
+@dataclass(frozen=True)
 class Component:
     """A Processor or a Controller Service."""
 
@@ -61,8 +71,12 @@ class Component:
     kind: ComponentKind
     properties: Mapping[str, str]
     """Only the properties that have a value (see ADR 0008)."""
+    descriptors: Mapping[str, PropertyDescriptor]
     group: ProcessGroup
     path: JsonPath
+
+    def descriptor(self, property_name: str) -> PropertyDescriptor:
+        return self.descriptors.get(property_name, PropertyDescriptor())
 
     @property
     def container(self) -> tuple[str, ...]:
@@ -205,6 +219,7 @@ def _build_group(
                     type=component.get("type", ""),
                     kind=kind,
                     properties=_set_properties(component),
+                    descriptors=_build_descriptors(component),
                     group=group,
                     path=(*path, kind.value, position),
                 )
@@ -218,6 +233,17 @@ def _set_properties(component: Mapping[str, Any]) -> dict[str, str]:
     """Properties with a value: downloaded flows list the rest as null, Git snapshots omit them."""
     properties = component.get("properties") or {}
     return {name: value for name, value in properties.items() if value is not None}
+
+
+def _build_descriptors(component: Mapping[str, Any]) -> dict[str, PropertyDescriptor]:
+    return {
+        name: PropertyDescriptor(
+            sensitive=bool(raw.get("sensitive", False)),
+            dynamic=bool(raw.get("dynamic", False)),
+            identifies_controller_service=bool(raw.get("identifiesControllerService", False)),
+        )
+        for name, raw in (component.get("propertyDescriptors") or {}).items()
+    }
 
 
 def _build_context(name: str, raw: Mapping[str, Any]) -> ParameterContext:

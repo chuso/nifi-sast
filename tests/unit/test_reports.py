@@ -91,7 +91,7 @@ class TestSarif:
         rule = rules["ENC-01"]
 
         assert driver["name"] == "nifi-sast"
-        assert set(rules) == {"EXEC-01", "ENC-01"}
+        assert set(rules) == {"EXEC-01", "SECR-01", "ENC-01"}
         assert rule["defaultConfiguration"]["level"] == "warning"
         assert "external/cwe/cwe-319" in rule["properties"]["tags"]
         assert rule["properties"]["security-severity"] == "5.5"

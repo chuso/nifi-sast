@@ -1,0 +1,43 @@
+# Expected findings for each SECR-01 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  header-literals:
+    - rule: SECR-01
+      component: Send order
+      property: Authorization
+    - rule: SECR-01
+      component: Send order
+      property: X-Api-Key
+  # The parameter alone does not look like a credential, so the finding is about the header.
+  header-weak-parameter:
+    - rule: SECR-01
+      component: Read stock
+      property: Authorization
+  url-credentials:
+    - rule: SECR-01
+      component: Read prices
+      property: HTTP URL
+  # Reported once, at the parameter, and not at the property that uses it.
+  parameter-password:
+    - rule: SECR-01
+      parameter: erp_password
+  parameter-private-key:
+    - rule: SECR-01
+      parameter: signing_material
+  script-password:
+    - rule: SECR-01
+      component: Load customers
+      property: Script Body
+    - rule: EXEC-01
+      component: Load customers
+  text-token:
+    - rule: SECR-01
+      component: Build request
+      property: Replacement Value
+  controller-service-uri:
+    - rule: SECR-01
+      component: Orders database
+      property: Mongo URI
+  control-sensitive-values: []
+  control-expression-language: []
+  control-lookalikes: []

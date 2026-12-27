@@ -51,6 +51,7 @@ def _component(flow: Flow, component: Component) -> dict[str, Any]:
         "type": component.type,
         "kind": component.kind,
         "properties": component.properties,
+        "descriptors": {name: component.descriptor(name) for name in component.properties},
         "resolved": {name: value.text for name, value in resolved.items() if value is not None},
         "groups_below_root": component.group.names[1:],
         "parameter_context": component.group.parameter_context,

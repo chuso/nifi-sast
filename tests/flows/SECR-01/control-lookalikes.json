@@ -1,0 +1,157 @@
+{
+  "flowContents": {
+    "identifier": "a09d8f8b-836c-3f28-8e76-44c61825060c",
+    "instanceIdentifier": "b8ade80f-01a2-1000-8acc-b37247c365b4",
+    "name": "SECR-01 control-lookalikes",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "91840382-a50f-37c3-9418-c8f5e6b028aa",
+        "instanceIdentifier": "b8ade877-01a2-1000-7d15-5ee19babf18b",
+        "name": "Describe batch",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "schema.checksum": "df0ad6e43880f09c90ebf95f19110178aba6890df0010ebda7485029e2b543b4",
+          "Delete Attributes Expression": null,
+          "Store State": "Do not store state",
+          "kafka.topic": "orders-2026-v2",
+          "Cache Value Lookup Cache Size": "100",
+          "batch.id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+          "Stateful Variables Initial Value": null
+        },
+        "propertyDescriptors": {
+          "schema.checksum": {
+            "name": "schema.checksum",
+            "displayName": "schema.checksum",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": true
+          },
+          "Delete Attributes Expression": {
+            "name": "Delete Attributes Expression",
+            "displayName": "Delete Attributes Expression",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Store State": {
+            "name": "Store State",
+            "displayName": "Store State",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "kafka.topic": {
+            "name": "kafka.topic",
+            "displayName": "kafka.topic",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": true
+          },
+          "Cache Value Lookup Cache Size": {
+            "name": "Cache Value Lookup Cache Size",
+            "displayName": "Cache Value Lookup Cache Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "batch.id": {
+            "name": "batch.id",
+            "displayName": "batch.id",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": true
+          },
+          "Stateful Variables Initial Value": {
+            "name": "Stateful Variables Initial Value",
+            "displayName": "Stateful Variables Initial Value",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 25,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "a09d8f8b-836c-3f28-8e76-44c61825060c"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "parameterContextName": "SECR-01 control-lookalikes",
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {
+    "SECR-01 control-lookalikes": {
+      "name": "SECR-01 control-lookalikes",
+      "parameters": [
+        {
+          "name": "partition_key",
+          "sensitive": false,
+          "provided": false,
+          "value": "customer_identifier"
+        },
+        {
+          "name": "token_url",
+          "sensitive": false,
+          "provided": false,
+          "value": "https://login.example.invalid/oauth2/token"
+        },
+        {
+          "name": "api_key_header",
+          "sensitive": false,
+          "provided": false,
+          "value": "X-Api-Key"
+        }
+      ],
+      "inheritedParameterContexts": [],
+      "componentType": "PARAMETER_CONTEXT"
+    }
+  },
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

@@ -15,3 +15,4 @@ Each topic has a single record, which is updated when the decision changes.
 | [0008](0008-one-model-for-both-formats.md) | Both flow formats produce the same model, and rules are tested in one |
 | [0009](0009-finding-subjects.md) | A finding is about a component or about a parameter |
 | [0010](0010-github-code-scanning.md) | SARIF results that GitHub code scanning can track |
+| [0011](0011-credential-detection.md) | Credentials are detected with the patterns of Gitleaks and checks for NiFi |

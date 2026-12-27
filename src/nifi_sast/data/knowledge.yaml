@@ -5,6 +5,10 @@ client_url_properties:
   org.apache.nifi.processors.standard.InvokeHTTP:
     - HTTP URL
 
+# Processors that send their dynamic properties as HTTP request headers (SECR-01).
+http_header_processors:
+  - org.apache.nifi.processors.standard.InvokeHTTP
+
 # Processors and Controller Services that require the "execute code" permission (EXEC-01).
 # Source: component types reported by the REST API of NiFi 2.8.0. How to update it: ADR 0007.
 execute_code_components:

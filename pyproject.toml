@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Static application security testing for Apache NiFi flow definitions"
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "src/nifi_sast/data/gitleaks/LICENSE"]
 authors = [{ name = "Jesús Ruiz" }]
 requires-python = ">=3.12"
 classifiers = [
@@ -19,6 +19,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "google-re2>=1.1.20261208",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
     "tree-sitter>=0.27.0",
@@ -57,6 +58,10 @@ strict = true
 plugins = ["pydantic.mypy"]
 python_version = "3.12"
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = "re2"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

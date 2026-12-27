@@ -14,7 +14,11 @@ INVOKE_HTTP = "org.apache.nifi.processors.standard.InvokeHTTP"
 
 def knowledge(**fields: Any) -> Knowledge:
     """Component knowledge with only the given fields; the rest is empty."""
-    empty: dict[str, Any] = {"client_url_properties": {}, "execute_code_components": []}
+    empty: dict[str, Any] = {
+        "client_url_properties": {},
+        "execute_code_components": [],
+        "http_header_processors": [],
+    }
     return Knowledge(**(empty | fields))
 
 

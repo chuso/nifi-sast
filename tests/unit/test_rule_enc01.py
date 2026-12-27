@@ -66,3 +66,12 @@ def test_finding_points_to_the_property_and_to_the_parameter() -> None:
     assert related.line == file.lines.line_of(("parameterContexts", "C", "parameters", 0, "value"))
     assert "base" in related.description
     assert "http://w/api/stock" in finding.message
+
+
+def test_message_does_not_show_credentials_in_the_url() -> None:
+    url = "http://user:Verano2026@x/api?token=tR7vQ2mZx9Lp4KwB"
+    flow = build_flow(flow_file(group("Root", [processor("A", {"HTTP URL": url})])))
+
+    (finding,) = PlaintextHttpUrl().check(flow, KNOWLEDGE)
+
+    assert "http://user:***@x/api?***" in finding.message
