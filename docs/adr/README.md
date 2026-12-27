@@ -1,7 +1,7 @@
 # Architecture decision records
 
 Each record describes one significant decision: its context, the decision and its consequences.
-Records are never rewritten; a later record supersedes an earlier one when a decision changes.
+Each topic has a single record, which is updated when the decision changes.
 
 | # | Decision |
 |---|---|
@@ -13,4 +13,3 @@ Records are never rewritten; a later record supersedes an earlier one when a dec
 | [0006](0006-input-files.md) | Supported input files and what is not a flow |
 | [0007](0007-execute-code-components.md) | Components that require *execute code* are listed by type |
 | [0008](0008-one-model-for-both-formats.md) | Both flow formats produce the same model, and rules are tested in one |
-| [0009](0009-format-test-flows.md) | Format test flows are separate from rule test flows |

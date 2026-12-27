@@ -1,4 +1,4 @@
-"""Both flow formats produce equivalent models, so rules are tested in only one (ADR 0008, 0009)."""
+"""Both flow formats produce equivalent models, so rules are tested in only one (ADR 0008)."""
 
 from __future__ import annotations
 
