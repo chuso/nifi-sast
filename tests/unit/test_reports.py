@@ -77,17 +77,8 @@ class TestText:
 class TestSarif:
     @pytest.fixture
     def sarif(self) -> dict[str, Any]:
-        silence = Silence(
-            rule="ENC-01",
-            component=NOTIFY_LOGISTICS,
-            property_name="HTTP URL",
-            reason="Accepted risk",
-        )
         report = report_for(
-            "http-url-literal",
-            "http-url-partial-parameter",
-            "control-https-url-literal",
-            config=Config(silence=[silence]),
+            "http-url-literal", "http-url-partial-parameter", "control-https-url-literal"
         )
         return render_sarif(report, base=ROOT)
 
@@ -121,18 +112,35 @@ class TestSarif:
             "ENC-01 http-url-partial-parameter/Check stock"
         )
 
-    def test_marks_silenced_results_as_suppressed(self, sarif: dict[str, Any]) -> None:
-        results = sarif["runs"][0]["results"]
+    def test_leaves_out_silenced_results(self) -> None:
+        silence = Silence(
+            rule="ENC-01", component=NOTIFY_LOGISTICS, property_name="HTTP URL", reason="Accepted"
+        )
+        report = report_for(
+            "http-url-literal", "http-url-partial-parameter", config=Config(silence=[silence])
+        )
 
-        assert results[0]["suppressions"] == [
-            {"kind": "external", "justification": "Accepted risk"}
-        ]
-        assert "suppressions" not in results[1]
+        (result,) = render_sarif(report, base=ROOT)["runs"][0]["results"]
+
+        assert "Check stock" in result["message"]["text"]
 
     def test_fingerprints_do_not_depend_on_lines(self, sarif: dict[str, Any]) -> None:
         fingerprints = sarif["runs"][0]["results"][0]["partialFingerprints"]
 
-        assert fingerprints == {"nifiComponent/v1": f"ENC-01:{NOTIFY_LOGISTICS}:HTTP URL"}
+        assert fingerprints["nifiComponent/v1"] == f"ENC-01:{NOTIFY_LOGISTICS}:HTTP URL"
+
+    def test_github_fingerprint_identifies_the_finding(self) -> None:
+        flow = ROOT / "tests" / "flows" / "EXEC-01" / "execute-stream-command.json"
+        reports = [report_for("http-url-literal", "http-url-parameter"), scan([flow], Config())]
+        hashes = [
+            result["partialFingerprints"]["primaryLocationLineHash"]
+            for report in reports
+            for result in render_sarif(report, base=ROOT)["runs"][0]["results"]
+        ]
+
+        assert len(set(hashes)) == 3
+        # A changed value would make GitHub forget the alerts that were dismissed.
+        assert hashes[0] == "bef6dc87fb9776f1:1"
 
     def test_files_outside_the_base_use_absolute_uris(self, tmp_path: Path) -> None:
         sarif = render_sarif(report_for("http-url-literal"), base=tmp_path)

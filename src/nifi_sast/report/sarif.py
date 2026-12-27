@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,9 @@ from nifi_sast.scan import Result, ScanReport
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 INFORMATION_URI = "https://github.com/chuso/nifi-sast"
 SOURCE_ROOT = "%SRCROOT%"
+
+# The only fingerprint GitHub code scanning uses to recognise an alert (see ADR 0010).
+GITHUB_FINGERPRINT = "primaryLocationLineHash"
 
 # GitHub groups security alerts by this score: low < 4, medium < 7, high < 9, critical.
 SECURITY_SEVERITY = {Severity.NOTE: "3.0", Severity.WARNING: "5.5", Severity.ERROR: "8.0"}
@@ -38,7 +42,8 @@ def render_sarif(report: ScanReport, *, base: Path) -> dict[str, Any]:
                 },
                 "originalUriBaseIds": {SOURCE_ROOT: {"uri": base.resolve().as_uri() + "/"}},
                 "results": [
-                    _result(result, rule_index[result.rule.id], base) for result in report.results
+                    _result(result, rule_index[result.rule.id], base)
+                    for result in report.active_results
                 ],
             }
         ],
@@ -80,7 +85,7 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
                 ],
             }
         ],
-        "partialFingerprints": _fingerprint(finding),
+        "partialFingerprints": _fingerprints(finding),
     }
     if finding.related_locations:
         sarif["relatedLocations"] = [
@@ -91,18 +96,24 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
             }
             for position, related in enumerate(finding.related_locations)
         ]
-    if result.silenced_by is not None:
-        sarif["suppressions"] = [{"kind": "external", "justification": result.silenced_by.reason}]
     return sarif
 
 
-def _fingerprint(finding: Finding) -> dict[str, str]:
+def _fingerprints(finding: Finding) -> dict[str, str]:
     """Identity of a finding between analyses. It does not depend on lines, which change."""
     subject = finding.subject
     if isinstance(subject, Component):
+        key = "nifiComponent/v1"
         identity = f"{finding.rule_id}:{subject.identifier}:{finding.property_name or ''}"
-        return {"nifiComponent/v1": identity}
-    return {"nifiParameter/v1": f"{finding.rule_id}:{subject.context}:{subject.name}"}
+    else:
+        key = "nifiParameter/v1"
+        identity = f"{finding.rule_id}:{subject.context}:{subject.name}"
+    return {key: identity, GITHUB_FINGERPRINT: _github_hash(identity)}
+
+
+def _github_hash(identity: str) -> str:
+    """The identity in the format GitHub uses: 16 hexadecimal digits and an occurrence number."""
+    return f"{hashlib.sha256(identity.encode()).hexdigest()[:16]}:1"
 
 
 def _physical_location(location: Location, base: Path) -> dict[str, Any]:

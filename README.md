@@ -60,8 +60,7 @@ but do not fail the analysis unless `--fail-on note` is used.
 # Lowest severity that fails the analysis: note, warning (default) or error.
 fail-on: warning
 
-# Findings that have been reviewed and accepted. They are not reported in text and are marked as
-# suppressed in SARIF.
+# Findings that have been reviewed and accepted. They are left out of the reports.
 silence:
   - rule: ENC-01
     component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf  # identifier of the Processor
@@ -100,6 +99,13 @@ docker run --rm -v "$PWD:/src:ro" nifi-sast flows/
   with:
     sarif_file: nifi-sast.sarif
 ```
+
+The upload step logs a warning about an inconsistent fingerprint for each finding. It is expected:
+`nifi-sast` identifies findings by component and not by the text of the line, so that alerts are
+recognised when the flow changes ([ADR 0010](docs/adr/0010-github-code-scanning.md)).
+
+Dismissing an alert in GitHub does not change the exit code of `nifi-sast`. To accept a finding in
+CI, silence it in `.nifi-sast.yml`.
 
 ## Development
 
