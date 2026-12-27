@@ -2,10 +2,34 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Mapping, Sequence, Set
 from functools import cache
 
 from nifi_sast._data import PACKAGE_DATA, StrictModel, load_yaml_model
+
+
+class ExternalSource(StrictModel):
+    """Attributes in which a Processor stores data received from another system.
+
+    Its content is always external.
+    """
+
+    attributes: Sequence[str] = ()
+    """Regular expressions that match the whole name."""
+
+    name_pattern_property: str | None = None
+    """Property with a regular expression for the names of more attributes."""
+
+    name_prefix_property: str | None = None
+    """Property with the text that is added before those names."""
+
+
+class AttributeExtractor(StrictModel):
+    """When a Processor writes data from the content to the attributes named by its properties."""
+
+    relationship: str
+    requires: Mapping[str, str] = {}
+    """Values that other properties must have."""
 
 
 class Knowledge(StrictModel):
@@ -17,6 +41,24 @@ class Knowledge(StrictModel):
 
     execute_code_components: Set[str]
     """Fully qualified types that require the *execute code* permission (see ADR 0007)."""
+
+    external_sources: Mapping[str, ExternalSource]
+    """Processors that receive data from other systems (see ADR 0014)."""
+
+    attribute_extractors: Mapping[str, AttributeExtractor]
+
+    attribute_writers: Mapping[str, Set[str]]
+    """Processors that evaluate their dynamic properties and write them as attributes, and the
+    relationships by which FlowFiles leave with them."""
+
+    new_content: Mapping[str, Set[str]]
+    """Relationships by which FlowFiles leave with content that is not the one that arrived."""
+
+    non_text_functions: Set[str]
+    """Expression Language functions that give a number, a date or a boolean."""
+
+    sql_properties: Mapping[str, Sequence[str]]
+    """Processors and their properties with SQL statements that can use attributes."""
 
 
 @cache

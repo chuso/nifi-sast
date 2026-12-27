@@ -19,6 +19,7 @@ reports the line of the affected property so that review tools show it next to t
 | EXEC-01 | Processor or Controller Service that requires the *execute code* permission | note | CWE-749 |
 | SECR-01 | Credential in a property or parameter that is not sensitive | error | CWE-798 |
 | ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
+| INJ-01 | External data in an SQL statement | error | CWE-89 |
 
 ## Usage
 

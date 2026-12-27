@@ -14,3 +14,14 @@ def compile_regex(pattern: str) -> Any:
     options = re2.Options()
     options.log_errors = False
     return re2.compile(pattern, options)
+
+
+def matches_name(pattern: str, name: str) -> bool:
+    """Whether a regular expression written for Java matches a whole attribute name.
+
+    Java accepts expressions that RE2 does not. Those are assumed to match.
+    """
+    try:
+        return compile_regex(pattern).fullmatch(name) is not None
+    except re2.error:
+        return True
