@@ -1,0 +1,129 @@
+{
+  "flowContents": {
+    "identifier": "565013df-8bea-3d1e-850e-54083384eaf4",
+    "instanceIdentifier": "b8ade415-01a2-1000-979b-e181b4b4723c",
+    "name": "SECR-01 parameter-private-key",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "dd5701f6-1539-3a09-870e-8f23a97f344f",
+        "instanceIdentifier": "b8ade478-01a2-1000-ef30-d5cea6c0c8fd",
+        "name": "Tag invoice",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.attributes.UpdateAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-update-attribute-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Delete Attributes Expression": null,
+          "Store State": "Do not store state",
+          "Cache Value Lookup Cache Size": "100",
+          "Stateful Variables Initial Value": null,
+          "type": "invoice"
+        },
+        "propertyDescriptors": {
+          "Delete Attributes Expression": {
+            "name": "Delete Attributes Expression",
+            "displayName": "Delete Attributes Expression",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Store State": {
+            "name": "Store State",
+            "displayName": "Store State",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Cache Value Lookup Cache Size": {
+            "name": "Cache Value Lookup Cache Size",
+            "displayName": "Cache Value Lookup Cache Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Stateful Variables Initial Value": {
+            "name": "Stateful Variables Initial Value",
+            "displayName": "Stateful Variables Initial Value",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "type": {
+            "name": "type",
+            "displayName": "type",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": true
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 25,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "565013df-8bea-3d1e-850e-54083384eaf4"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "parameterContextName": "SECR-01 parameter-private-key",
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {
+    "SECR-01 parameter-private-key": {
+      "name": "SECR-01 parameter-private-key",
+      "parameters": [
+        {
+          "name": "signing_material",
+          "sensitive": false,
+          "provided": false,
+          "value": "-----BEGIN PRIVATE KEY-----\nVGhpcyBpcyBub3QgYSByZWFsIHByaXZhdGUga2V5LiBJdCBvbmx5IGhhcyB0aGUg\nc2hhcGUgb2Ygb25lLCBmb3IgdGhlIG5pZmktc2FzdCB0ZXN0IGZsb3dzLiBUaGlz\nIGlzIG5vdCBhIHJlYWwgcHJpdmF0ZSBrZXkuIEl0IG9ubHkgaGFzIHRoZSBzaGFw\nZSBvZiBvbmUsIGZvciB0aGUgbmlmaS1zYXN0IHRlc3QgZmxvd3MuIFRoaXMgaXMg\nbm90IGEgcmVhbCBwcml2YXRlIGtleS4gSXQgb25seSBoYXMgdGhlIHNoYXBlIG9m\nIG9uZSwgZm9yIHRoZSBuaWZpLXNhc3QgdGVzdCBmbG93cy4g\n-----END PRIVATE KEY-----"
+        }
+      ],
+      "inheritedParameterContexts": [],
+      "componentType": "PARAMETER_CONTEXT"
+    }
+  },
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

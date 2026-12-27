@@ -17,6 +17,7 @@ reports the line of the affected property so that review tools show it next to t
 | Rule | Detects | Severity | CWE |
 |---|---|---|---|
 | EXEC-01 | Processor or Controller Service that requires the *execute code* permission | note | CWE-749 |
+| SECR-01 | Credential in a property or parameter that is not sensitive | error | CWE-798 |
 | ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
 
 ## Usage
@@ -66,6 +67,10 @@ silence:
     component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf  # identifier of the Processor
     property: HTTP URL  # required if the finding is about a property
     reason: Legacy endpoint only reachable inside the internal network
+  - rule: SECR-01
+    parameter-context: ERP  # findings about a parameter use its context and its name
+    parameter: demo_password
+    reason: Public demo account
 ```
 
 The text report shows the values an entry needs under each finding.
@@ -127,3 +132,6 @@ format; [`tests/formats`](tests/formats) checks that both formats produce equiva
 ## License
 
 [Apache License 2.0](LICENSE).
+
+SECR-01 uses the patterns of [Gitleaks](https://github.com/gitleaks/gitleaks), distributed under
+the [MIT License](src/nifi_sast/data/gitleaks/LICENSE).

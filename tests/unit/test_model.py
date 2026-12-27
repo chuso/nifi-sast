@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from nifi_sast.model import ComponentKind, build_flow
+from nifi_sast.model import ComponentKind, PropertyDescriptor, build_flow
 from nifi_sast.source import load_flow_file
 from tests.unit.flow_builders import context, flow_file, group, processor
 
@@ -195,6 +195,25 @@ def test_hashes_that_do_not_open_a_reference_are_literal() -> None:
 
     assert value is not None
     assert value.text == "a#b ## #{unclosed"
+
+
+class TestPropertyDescriptors:
+    def test_describe_the_properties_of_a_component(self) -> None:
+        raw = processor("A", {"Password": "x"})
+        raw["propertyDescriptors"] = {
+            "Password": {"sensitive": True, "dynamic": True, "identifiesControllerService": True}
+        }
+
+        (component,) = build_flow(flow_file(group("Root", [raw]))).components
+
+        assert component.descriptor("Password") == PropertyDescriptor(
+            sensitive=True, dynamic=True, identifies_controller_service=True
+        )
+
+    def test_missing_descriptor_has_defaults(self) -> None:
+        (component,) = build_flow(flow_file(group("Root", [processor("A")]))).components
+
+        assert component.descriptor("X") == PropertyDescriptor()
 
 
 class TestUnsetProperties:

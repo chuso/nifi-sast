@@ -12,6 +12,9 @@ class Knowledge(StrictModel):
     client_url_properties: Mapping[str, list[str]]
     """Fully qualified type of each client Processor and the properties that hold a URL."""
 
+    http_header_processors: Set[str]
+    """Fully qualified types that send their dynamic properties as HTTP request headers."""
+
     execute_code_components: Set[str]
     """Fully qualified types that require the *execute code* permission (see ADR 0007)."""
 

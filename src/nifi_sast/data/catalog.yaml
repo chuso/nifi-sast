@@ -12,6 +12,17 @@ rules:
     remediation: >-
       Replace it with a specific Processor if there is one for the task. If its use is justified,
       review its configuration and silence the finding explicitly.
+  - id: SECR-01
+    name: unprotected-credential
+    title: "Credential in a property or parameter that is not sensitive"
+    severity: error
+    cwe: 798
+    description: >-
+      The value is stored in the versioned flow definition and stays in the history of the
+      repository, where anyone with access to it can read it.
+    remediation: >-
+      Move the value to a sensitive parameter and refer to it from a sensitive property. Revoke the
+      exposed credential, because it stays in the history even after the flow is corrected.
   - id: ENC-01
     name: plaintext-http-url
     title: "http:// URL in a client Processor"
