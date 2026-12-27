@@ -98,9 +98,10 @@ class TestSarif:
         assert logical["fullyQualifiedName"] == f"{CONTEXT}/{PARAMETER}"
 
     def test_fingerprint_identifies_the_parameter(self, result: dict[str, Any]) -> None:
-        assert result["partialFingerprints"] == {
-            "nifiParameter/v1": f"TEST-01:{CONTEXT}:{PARAMETER}"
-        }
+        fingerprints = result["partialFingerprints"]
+
+        assert fingerprints["nifiParameter/v1"] == f"TEST-01:{CONTEXT}:{PARAMETER}"
+        assert fingerprints["primaryLocationLineHash"]
 
 
 class TestSilence:
