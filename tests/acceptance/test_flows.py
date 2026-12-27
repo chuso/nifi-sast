@@ -10,6 +10,7 @@ import yaml
 
 from nifi_sast.config import Config
 from nifi_sast.findings import Finding
+from nifi_sast.model import Component
 from nifi_sast.scan import scan
 
 FLOWS = Path(__file__).parents[1] / "flows"
@@ -27,7 +28,8 @@ def _cases() -> list[Any]:
 
 def _describe(finding: Finding) -> dict[str, str]:
     """The finding as written in expected.yml: ``property`` only if it is about a property."""
-    description = {"rule": finding.rule_id, "component": finding.component.name}
+    kind = "component" if isinstance(finding.subject, Component) else "parameter"
+    description = {"rule": finding.rule_id, kind: finding.subject.name}
     if finding.property_name is not None:
         description["property"] = finding.property_name
     return description

@@ -7,7 +7,8 @@ from typing import Any
 
 from nifi_sast import __version__
 from nifi_sast.catalog import RuleMetadata
-from nifi_sast.findings import Location, Severity
+from nifi_sast.findings import Finding, Location, Severity
+from nifi_sast.model import Component
 from nifi_sast.report import relative_to_base
 from nifi_sast.scan import Result, ScanReport
 
@@ -61,7 +62,7 @@ def _rule(rule: RuleMetadata) -> dict[str, Any]:
 
 def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
     finding = result.finding
-    component = finding.component
+    subject = finding.subject
     sarif: dict[str, Any] = {
         "ruleId": finding.rule_id,
         "ruleIndex": rule_index,
@@ -72,18 +73,14 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
                 "physicalLocation": _physical_location(finding.location, base),
                 "logicalLocations": [
                     {
-                        "name": component.name,
-                        "fullyQualifiedName": "/".join((*component.group.names, component.name)),
+                        "name": subject.name,
+                        "fullyQualifiedName": "/".join((*subject.container, subject.name)),
                         "kind": "member",
                     }
                 ],
             }
         ],
-        "partialFingerprints": {
-            "nifiComponent/v1": (
-                f"{finding.rule_id}:{component.identifier}:{finding.property_name or ''}"
-            )
-        },
+        "partialFingerprints": _fingerprint(finding),
     }
     if finding.related_locations:
         sarif["relatedLocations"] = [
@@ -97,6 +94,15 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
     if result.silenced_by is not None:
         sarif["suppressions"] = [{"kind": "external", "justification": result.silenced_by.reason}]
     return sarif
+
+
+def _fingerprint(finding: Finding) -> dict[str, str]:
+    """Identity of a finding between analyses. It does not depend on lines, which change."""
+    subject = finding.subject
+    if isinstance(subject, Component):
+        identity = f"{finding.rule_id}:{subject.identifier}:{finding.property_name or ''}"
+        return {"nifiComponent/v1": identity}
+    return {"nifiParameter/v1": f"{finding.rule_id}:{subject.context}:{subject.name}"}
 
 
 def _physical_location(location: Location, base: Path) -> dict[str, Any]:

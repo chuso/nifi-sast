@@ -92,11 +92,4 @@ def scan(
 
 
 def _silence_for(finding: Finding, config: Config) -> Silence | None:
-    return next(
-        (
-            silence
-            for silence in config.silence
-            if silence.rule == finding.rule_id and silence.component == finding.component.identifier
-        ),
-        None,
-    )
+    return next((silence for silence in config.silence if silence.covers(finding)), None)
