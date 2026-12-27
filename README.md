@@ -25,6 +25,8 @@ reports the line of the affected property so that review tools show it next to t
 $ nifi-sast flows/
 flows/orders/notify.json:69: warning ENC-01 InvokeHTTP 'Check stock' connects to http://warehouse.example.invalid/api/stock without encryption
   Process Group: Orders / Notifications
+  Component: 3668b481-c5db-3ee7-b4d4-2b5ce2f22dcf
+  Property: HTTP URL
   Value of parameter 'warehouse_base_url': flows/orders/notify.json:365
 1 finding in 3 files.
 ```
@@ -66,6 +68,8 @@ silence:
     property: HTTP URL  # required if the finding is about a property
     reason: Legacy endpoint only reachable inside the internal network
 ```
+
+The text report shows the values an entry needs under each finding.
 
 Parameter values that are not in the flow file, such as sensitive parameters or values removed by
 the Git registry client, are not checked: they belong to each environment's configuration.
