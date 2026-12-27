@@ -15,8 +15,10 @@ but in Java code, such as how expressions are found in a text and how `$$` escap
 
 ## Decision
 
-- A recursive descent parser, without a parser library. A library would still need the Java
-  behaviour written by hand.
+- A recursive descent parser written by hand: each rule of the grammar is a method. A parser
+  library would only replace those methods, which are few. How expressions are found in a text, the
+  `$$` escapes and the expressions inside quoted text are not in the grammar, and would have to be
+  written by hand anyway.
 - The result is, for each attribute, the functions its value goes through, in order, and whether
   it is the value they are applied to or one of their arguments. `replaceAll` cleans the first but
   not the second.
