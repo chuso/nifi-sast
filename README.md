@@ -109,7 +109,8 @@ uv run mypy              # type check
 ```
 
 Each rule is specified by test flows exported from a real NiFi instance and the findings they must
-produce, under [`tests/flows`](tests/flows). Design decisions are recorded in
+produce, under [`tests/flows`](tests/flows). Rule test flows use the *Download flow definition*
+format; a separate test checks that both formats produce equivalent models. Design decisions are recorded in
 [`docs/adr`](docs/adr).
 
 ## License
