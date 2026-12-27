@@ -15,7 +15,9 @@ the `re` module of Python 3.12 and 3.13, and 22 with 3.14.
 ## Decision
 
 - The default configuration of Gitleaks 8.30.1 is shipped without changes, with its license. The
-  tool does not need Gitleaks to be installed.
+  tool does not need Gitleaks to be installed. The file is kept in the repository, and not
+  downloaded when building, so that a commit always gives the same findings and changes in the
+  patterns are reviewed. A test checks its SHA-256.
 - The expressions run on RE2 (`google-re2`), which accepts all of them. It also guarantees linear
   time, which matters because the text comes from the analysed files.
 - Keywords, entropy and allowlists are applied as Gitleaks does. Patterns for specific types of
@@ -36,7 +38,8 @@ the `re` module of Python 3.12 and 3.13, and 22 with 3.14.
 - A weak password in a property or parameter without a recognisable format is not detected.
 - Credentials built with Expression Language, such as `${literal('user:password')}`, are not
   detected in an `Authorization` header.
-- To update the patterns, replace `gitleaks.toml` with the one of the new version. Fields that the
-  tool does not know are an error, so changes in the format are noticed.
+- The patterns are updated by hand, following
+  [these steps](../../src/nifi_sast/data/gitleaks/README.md). Fields that the tool does not know are
+  an error, so changes in the format are noticed.
 - The implementation was compared with Gitleaks 8.30.1 on 12 813 text files of the NiFi source
   code: both report the same 25 files. The comparison should be repeated when updating.

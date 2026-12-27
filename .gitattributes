@@ -1,0 +1,3 @@
+# Copied from Gitleaks: hidden in diffs and language statistics, and with its line endings intact.
+src/nifi_sast/data/gitleaks/gitleaks.toml linguist-vendored linguist-generated -text
+src/nifi_sast/data/gitleaks/LICENSE linguist-vendored -text

@@ -2,8 +2,17 @@ import hashlib
 
 import pytest
 
-from nifi_sast.gitleaks import Allowlist, Pattern, PatternSet, load_patterns, shannon_entropy
+from nifi_sast.gitleaks import (
+    CONFIG_FILE,
+    Allowlist,
+    Pattern,
+    PatternSet,
+    load_patterns,
+    shannon_entropy,
+)
 
+# SHA-256 of config/gitleaks.toml in Gitleaks 8.30.1.
+CONFIG_SHA256 = "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf"
 RANDOM = "tR7vQ2mZx9Lp4KwB"
 
 
@@ -17,6 +26,11 @@ def search(text: str, *allowlists: Allowlist, **fields: object) -> str | None:
 
 
 class TestPackagedPatterns:
+    def test_file_is_an_exact_copy(self) -> None:
+        digest = hashlib.sha256(CONFIG_FILE.read_bytes()).hexdigest()
+
+        assert digest == CONFIG_SHA256, "See src/nifi_sast/data/gitleaks/README.md"
+
     def test_every_pattern_compiles(self) -> None:
         patterns = load_patterns()
 
