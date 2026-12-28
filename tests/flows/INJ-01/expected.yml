@@ -40,6 +40,19 @@ cases:
     - rule: INJ-01
       component: Find order
       property: SQL Query
+  # Known false positive, for the same reason.
+  route-regular-expression:
+    - rule: INJ-01
+      component: List orders
+      property: SQL Query
+  route-starts-with:
+    - rule: INJ-01
+      component: List orders
+      property: SQL Query
+  route-unmatched:
+    - rule: INJ-01
+      component: List orders
+      property: SQL Query
   # Known false negative: scripts are not analysed. EXEC-01 reports the component.
   missed-script-attribute:
     - rule: EXEC-01
@@ -52,5 +65,7 @@ cases:
   control-number: []
   control-overwritten: []
   control-condition-only: []
+  control-route-allowed-values: []
+  control-route-any-match: []
   control-not-connected: []
   control-database-value: []

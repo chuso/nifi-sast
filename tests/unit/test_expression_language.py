@@ -8,6 +8,7 @@ from nifi_sast.expression_language import (
     ParameterReference,
     Text,
     attribute_uses,
+    attributes_with_fixed_values,
     parse,
 )
 
@@ -229,3 +230,32 @@ class TestInvalidExpressions:
         text = opening * depth + "'x'" + closing * depth
 
         assert parse(text) == Text((text,))
+
+
+class TestAttributesWithFixedValues:
+    @pytest.mark.parametrize(
+        ("condition", "expected"),
+        [
+            ("${a:equals('1')}", {"a"}),
+            ("${a:in('1', '2')}", {"a"}),
+            ("${a:in(#{one}, '2')}", {"a"}),
+            ("${a:equals('1'):or(${a:equals('2')})}", {"a"}),
+            ("${a:equals('1'):or(${b:equals('2')})}", set()),
+            ("${a:equals('1'):and(${b:equals('2')})}", {"a", "b"}),
+            ("${a:startsWith('1'):and(${b:equals('2')})}", {"b"}),
+            ("${a:equals('1'):not()}", set()),
+            ("${a:equals('1'):equals('false')}", set()),
+            ("${a:equals(${b})}", set()),
+            ("${a:in('1', ${b})}", set()),
+            ("${a:matches('1')}", set()),
+            ("${a:trim():equals('1')}", set()),
+            ("${${a}:equals('1')}", set()),
+            ("${anyAttribute('a', 'b'):equals('1')}", set()),
+            ("${a}", set()),
+            ("x${a:equals('1')}", set()),
+            ("true", set()),
+            ("", set()),
+        ],
+    )
+    def test_when_the_condition_is_true(self, condition: str, expected: set[str]) -> None:
+        assert attributes_with_fixed_values(parse(condition)) == expected

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict, deque
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Sequence, Set
 from dataclasses import dataclass, replace
 
 import re2
 
 from nifi_sast._regex import matches_name
-from nifi_sast.expression_language import AttributeUse
+from nifi_sast.expression_language import AttributeUse, attributes_with_fixed_values
 from nifi_sast.graph import FlowGraph
 from nifi_sast.knowledge import ContentWriterCase, Knowledge
 from nifi_sast.model import Component, Flow
@@ -31,7 +31,7 @@ class Attribute:
 
 @dataclass(frozen=True)
 class AttributesMatching:
-    """The attributes whose name matches a pattern, except those overwritten later."""
+    """The attributes whose name matches a pattern, except those overwritten or checked later."""
 
     pattern: str
     overwritten: frozenset[str] = frozenset()
@@ -154,9 +154,32 @@ class ExternalDataFlow:
 
         new_content = relationship in self._knowledge.new_content.get(processor.type, ())
         replaced = new_content or (content is not None and content.replaces)
-        kept = _kept(trace.data, attributes, content_replaced=replaced)
+        # A value that has been compared with fixed ones is as safe as one overwritten with them.
+        safe = {*attributes, *self._checked(processor, relationship)}
+        kept = _kept(trace.data, safe, content_replaced=replaced)
         if kept is not None:
             yield replace(trace, data=kept)
+
+    def _checked(self, processor: Component, relationship: str) -> frozenset[str]:
+        """Attributes that can only have fixed values in the FlowFiles of ``relationship``."""
+        router = self._knowledge.attribute_routers.get(processor.type)
+        if router is None or relationship == router.unmatched:
+            return frozenset()
+        strategy = router.strategies.get(self._text(processor, router.strategy_property))
+        conditions: Sequence[str] = ()
+        if strategy == "property":
+            conditions = [relationship]
+        elif strategy is not None and relationship == router.matched:
+            conditions = processor.dynamic_properties
+        checked = [
+            attributes_with_fixed_values(self._flow.expressions(processor, name))
+            for name in conditions
+        ]
+        if not checked:
+            return frozenset()
+        if strategy == "any":
+            return frozenset.intersection(*checked)
+        return frozenset.union(*checked)
 
     def _uses(self, processor: Component, property_name: str, data: ExternalData) -> bool:
         """Whether an attribute in ``data`` can be part of the value of a property."""
@@ -205,17 +228,15 @@ class ExternalDataFlow:
         return (value and value.text) or ""
 
 
-def _kept(
-    data: ExternalData, overwritten: Sequence[str], *, content_replaced: bool
-) -> ExternalData | None:
-    """What is left of ``data`` after some attributes, or the content, are overwritten."""
+def _kept(data: ExternalData, safe: Set[str], *, content_replaced: bool) -> ExternalData | None:
+    """What is left of ``data`` after some attributes become safe, or the content is replaced."""
     match data:
         case Content():
             return None if content_replaced else data
         case Attribute(name):
-            return None if name in overwritten else data
+            return None if name in safe else data
         case AttributesMatching():
-            names = data.overwritten.union(filter(data.includes, overwritten))
+            names = data.overwritten.union(filter(data.includes, safe))
             return replace(data, overwritten=names)
 
 

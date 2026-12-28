@@ -24,6 +24,7 @@ def knowledge(**fields: Any) -> Knowledge:
         "external_sources": {},
         "attribute_extractors": {},
         "attribute_writers": {},
+        "attribute_routers": {},
         "content_writers": {},
         "new_content": {},
         "non_text_functions": [],
