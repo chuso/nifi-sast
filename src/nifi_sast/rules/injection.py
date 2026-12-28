@@ -6,7 +6,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import replace
 
-from nifi_sast.external_data import Content, ExternalDataFlow, Trace, TraceStep, carries
+from nifi_sast.external_data import Content, ExternalDataFlow, Trace, TraceStep
 from nifi_sast.findings import Finding, Location
 from nifi_sast.knowledge import Knowledge
 from nifi_sast.model import Component, Flow
@@ -18,26 +18,28 @@ class InjectionRule(Rule):
     def check(self, flow: Flow, knowledge: Knowledge) -> Iterator[Finding]:
         external_data = ExternalDataFlow(flow, knowledge)
         for processor in flow.processors:
-            traces = external_data.arriving_at(processor)
-            yield from self.check_processor(flow, knowledge, processor, traces)
+            yield from self.check_processor(flow, knowledge, processor, external_data)
 
     @abstractmethod
     def check_processor(
-        self, flow: Flow, knowledge: Knowledge, processor: Component, traces: Sequence[Trace]
-    ) -> Iterator[Finding]:
-        """Yield the findings of a Processor, given the external data that arrives at it."""
-
-    def findings_in_properties(
         self,
         flow: Flow,
         knowledge: Knowledge,
         processor: Component,
+        external_data: ExternalDataFlow,
+    ) -> Iterator[Finding]:
+        """Yield the findings of a Processor, given where the external data of the flow goes."""
+
+    def findings_in_properties(
+        self,
+        flow: Flow,
+        processor: Component,
         property_names: Iterable[str],
-        traces: Sequence[Trace],
+        external_data: ExternalDataFlow,
     ) -> Iterator[Finding]:
         """A finding for each of the properties whose value can contain external data."""
         for property_name in property_names:
-            found = _external_attributes(flow, knowledge, processor, property_name, traces)
+            found = external_data.attributes_in(processor, property_name)
             if found:
                 message = (
                     f"{processor.short_type} '{processor.name}' uses external data in "
@@ -47,22 +49,6 @@ class InjectionRule(Rule):
                 finding = self.finding_at_property(flow, processor, property_name, message, value)
                 steps = trace_locations(flow, list(found.values()))
                 yield replace(finding, related_locations=(*steps, *finding.related_locations))
-
-
-def _external_attributes(
-    flow: Flow,
-    knowledge: Knowledge,
-    processor: Component,
-    property_name: str,
-    traces: Sequence[Trace],
-) -> dict[str, Trace]:
-    """External attributes in the value of a property, each with the way it got there."""
-    found: dict[str, Trace] = {}
-    for use in flow.attribute_uses(processor, property_name):
-        trace = next((t for t in traces if carries(use, t.data, knowledge)), None)
-        if trace is not None:
-            found.setdefault(", ".join(use.names or use.patterns) or "?", trace)
-    return found
 
 
 def _describe(attributes: list[str]) -> str:
