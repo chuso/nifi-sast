@@ -17,6 +17,7 @@ declared in [`expected.yml`](expected.yml).
 | `script-password` | Token in the *Script Body* of an `ExecuteScript` | The *Script Body* property, plus EXEC-01 |
 | `text-token` | JWT in the *Replacement Value* of a `ReplaceText` | The *Replacement Value* property |
 | `controller-service-uri` | User and password in the *Mongo URI* of a Controller Service | The *Mongo URI* property |
+| `missed-weak-password` | Password `orders2024` in an `X-Password` header of an `InvokeHTTP` | No findings. **Known false negative** |
 | `control-sensitive-values` | Sensitive parameter, and an `Authorization` property marked as sensitive | No findings |
 | `control-expression-language` | Headers whose value comes from attributes | No findings |
 | `control-lookalikes` | UUID, SHA-256 checksum, topic and parameters with *key* or *token* in their name | No findings |

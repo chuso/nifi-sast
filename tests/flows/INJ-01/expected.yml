@@ -26,6 +26,12 @@ cases:
     - rule: INJ-01
       component: Find order
       property: SQL Query
+  # Known false negative: scripts are not analysed. EXEC-01 reports the component.
+  missed-script-attribute:
+    - rule: EXEC-01
+      component: Clean customer
+  # Known false negative: the advanced rules of UpdateAttribute are not analysed.
+  missed-advanced-rule: []
   control-sql-parameters: []
   control-number: []
   control-overwritten: []

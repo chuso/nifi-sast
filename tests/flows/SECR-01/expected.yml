@@ -38,6 +38,8 @@ cases:
     - rule: SECR-01
       component: Orders database
       property: Mongo URI
+  # Known false negative: the password has no recognisable format.
+  missed-weak-password: []
   control-sensitive-values: []
   control-expression-language: []
   control-lookalikes: []
