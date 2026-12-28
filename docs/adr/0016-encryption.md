@@ -12,7 +12,9 @@ The property *TLS Protocol* of an *SSL Context Service* does not always mean the
   version they accept. Even with `TLSv1.3` they can fall back to TLS 1.2.
 - For `CaptureChangeMySQL` it is the only version accepted.
 - `ListenFTP` and the MQTT 5 client ignore it.
-- `TLS` lets both ends negotiate the version. Java 21 disables TLS 1.0 and TLS 1.1 by default.
+
+The property also accepts the value `TLS`, which does not set a version: both ends negotiate it.
+Java 21 disables TLS 1.0 and TLS 1.1 by default.
 
 What is considered secure also changes. TLS 1.0 and 1.1 are deprecated (RFC 8996). TLS 1.2 is still
 secure if it is well configured, but it will not get post-quantum cryptography (RFC 9851), and some
