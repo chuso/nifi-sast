@@ -26,6 +26,10 @@ def knowledge(**fields: Any) -> Knowledge:
         "non_text_functions": [],
         "sql_properties": {},
         "sql_from_content": {},
+        "jdbc_url_properties": {},
+        "jndi_url_properties": {},
+        "jndi_allowed_schemes": [],
+        "library_properties": {},
     }
     return Knowledge(**(empty | fields))
 

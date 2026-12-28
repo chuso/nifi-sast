@@ -89,6 +89,18 @@ class Knowledge(StrictModel):
     sql_from_content: Mapping[str, str]
     """Processors that execute the content as SQL if the given property is not set."""
 
+    jdbc_url_properties: Mapping[str, Sequence[str]]
+    """Components and their properties with the URL of a database."""
+
+    jndi_url_properties: Mapping[str, Sequence[str]]
+    """Components and their properties with the URL of a JNDI provider."""
+
+    jndi_allowed_schemes: Set[str]
+    """URL schemes that NiFi allows by default in those properties (see ADR 0015)."""
+
+    library_properties: Mapping[str, Sequence[str]]
+    """Components and their properties that load Java libraries from paths or URLs."""
+
 
 @cache
 def load_knowledge() -> Knowledge:

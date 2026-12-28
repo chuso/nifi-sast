@@ -1,0 +1,17 @@
+# Expected findings for each REM-02 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  database-driver:
+    - rule: REM-02
+      component: Orders database
+      property: Database Driver Locations
+  driver-in-list:
+    - rule: REM-02
+      component: Orders database
+      property: Database Driver Locations
+  jms-libraries:
+    - rule: REM-02
+      component: Publish orders
+      property: JMS Client Libraries
+  control-local-driver: []
+  control-remote-database: []
