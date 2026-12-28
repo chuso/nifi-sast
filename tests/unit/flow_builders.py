@@ -31,6 +31,8 @@ def knowledge(**fields: Any) -> Knowledge:
         "sql_properties": {},
         "sql_from_content": {},
         "command_runners": {},
+        "file_path_properties": {},
+        "file_name_attributes": {},
         "jdbc_url_properties": {},
         "jndi_url_properties": {},
         "jndi_allowed_schemes": [],

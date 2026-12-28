@@ -34,6 +34,15 @@ command does. NiFi separates *Command Arguments* after evaluating the attributes
 add arguments. Only the arguments of the strategy that is selected are checked. The content of the
 FlowFile is not reported: it is the standard input of the command, usually the data to process.
 
+**Paths.** `PutFile`, `FetchFile` and `DeleteFile` are checked, wherever the data is in the path:
+`../` works in any position. The name of the file that `PutFile` writes is not in a property but in
+the attribute `filename`, so that finding is about the component. `ListenHTTP` takes `filename` from
+a header of the request, so connecting it to `PutFile` is enough for a finding. This was tested in
+NiFi 2.8.0: with *Directory* `/var/tmp`, a `filename` of `/../../../tmp/c.txt` writes `/tmp/c.txt`.
+Others, such as `../../tmp/a.txt`, fail, but only because `PutFile` first writes a temporary file
+with a dot before the name. *Filename* of `DeleteFile` is not checked: the Processor rejects files
+outside the directory.
+
 **URLs.** External data is only reported if it can change the server of the URL, or its port. After
 the server, in the path or the query, it is very common and has less impact: the request still goes
 to the same server. The server ends at the first `/`, `?` or `#` after it. Until then the data can
@@ -66,6 +75,10 @@ relationship.
 - A command that executes its standard input, such as `bash` without arguments, is not detected by
   INJ-02. It would be necessary to know which commands do it, and with which arguments. EXEC-01
   reports every `ExecuteStreamCommand`.
+- INJ-03 does not check Processors that write files in other systems, such as `PutSFTP` or
+  `PutHDFS`, or *Move Destination Directory* of `FetchFile`.
+- `UnpackContent` writes the path of each file of a ZIP to the attribute `path`. It is not followed,
+  so using it in *Directory* is not detected.
 - Data in the path of a URL is not reported, although `../` can lead to another resource of the same
   server.
 - `#{base_url}${path}` is reported if the value of the parameter is not known, even if it ends with

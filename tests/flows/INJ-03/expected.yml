@@ -1,0 +1,37 @@
+# Expected findings for each INJ-03 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+
+# The Processors that receive the data have no SSL Context Service, which is not relevant here.
+ignored-rules: [ENC-02]
+
+cases:
+  # The name of the file is an attribute, so the finding has no property.
+  received-filename:
+    - rule: INJ-03
+      component: Save invoice
+  filename-from-parameter:
+    - rule: INJ-03
+      component: Save invoice
+  directory:
+    - rule: INJ-03
+      component: Save invoice
+      property: Directory
+  fetch-file:
+    - rule: INJ-03
+      component: Read invoice
+      property: File to Fetch
+  delete-directory:
+    - rule: INJ-03
+      component: Delete invoice
+      property: Directory Path
+  # Known false positive: the value is validated, but the rule does not judge regular expressions.
+  filename-regular-expression:
+    - rule: INJ-03
+      component: Save invoice
+  # Known false negative: the attributes that UnpackContent writes are not followed.
+  missed-zip-path: []
+  control-generated-filename: []
+  control-default-filename: []
+  control-number: []
+  control-allowed-values: []
+  control-delete-filename: []

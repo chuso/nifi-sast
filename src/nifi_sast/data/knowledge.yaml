@@ -230,6 +230,17 @@ command_runners:
       Command Arguments Property: Command Arguments
       Dynamic Property Arguments: command\.argument\.[0-9]+
 
+# Processors that read, write or delete local files, and the properties with the path (INJ-03).
+# Filename of DeleteFile is left out: the Processor rejects files outside the directory.
+file_path_properties:
+  org.apache.nifi.processors.standard.DeleteFile: [Directory Path]
+  org.apache.nifi.processors.standard.FetchFile: [File to Fetch]
+  org.apache.nifi.processors.standard.PutFile: [Directory]
+
+# Processors that add the value of an attribute to the path (INJ-03).
+file_name_attributes:
+  org.apache.nifi.processors.standard.PutFile: filename
+
 # Components that connect to a database, and the properties with its URL (REM-01). How to update
 # this list and the following ones: ADR 0015.
 jdbc_url_properties:

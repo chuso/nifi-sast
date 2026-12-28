@@ -139,6 +139,12 @@ class Knowledge(StrictModel):
 
     command_runners: Mapping[str, CommandRunner]
 
+    file_path_properties: Mapping[str, Sequence[str]]
+    """Processors that use local files, and their properties with a path."""
+
+    file_name_attributes: Mapping[str, str]
+    """Processors that take the name of the file from an attribute, and not from a property."""
+
     jdbc_url_properties: Mapping[str, Sequence[str]]
     """Components and their properties with the URL of a database."""
 
