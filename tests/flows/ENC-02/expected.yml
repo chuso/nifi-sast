@@ -15,5 +15,8 @@ cases:
   listen-syslog-tcp:
     - rule: ENC-02
       component: Receive logs
+  web-socket-server:
+    - rule: ENC-02
+      component: Live orders server
   control-listen-http-tls: []
   control-listen-syslog-udp: []

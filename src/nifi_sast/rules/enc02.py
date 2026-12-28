@@ -1,4 +1,4 @@
-"""ENC-02: server Processor without an *SSL Context Service*."""
+"""ENC-02: server without an *SSL Context Service*."""
 
 from __future__ import annotations
 
@@ -14,23 +14,23 @@ class ServerWithoutTls(Rule):
     rule_id = "ENC-02"
 
     def check(self, flow: Flow, knowledge: Knowledge) -> Iterator[Finding]:
-        for processor in flow.processors:
-            server = knowledge.tls_servers.get(processor.type)
+        for component in flow.components:
+            server = knowledge.tls_servers.get(component.type)
             if (
                 server is not None
-                and _can_use_tls(flow, processor, server)
-                and server.ssl_property not in processor.properties
+                and _can_use_tls(flow, component, server)
+                and server.ssl_property not in component.properties
             ):
                 message = (
-                    f"{processor.short_type} '{processor.name}' accepts connections without "
+                    f"{component.short_type} '{component.name}' accepts connections without "
                     f"encryption (it has no {server.ssl_property})"
                 )
-                yield self.finding_at_component(flow, processor, message)
+                yield self.finding_at_component(flow, component, message)
 
 
-def _can_use_tls(flow: Flow, processor: Component, server: TlsServer) -> bool:
-    values = {name: flow.resolve(processor, name) for name in server.requires}
-    return all(
-        (value := values[name]) is not None and value.text == required
-        for name, required in server.requires.items()
-    )
+def _can_use_tls(flow: Flow, component: Component, server: TlsServer) -> bool:
+    for name, required in server.requires.items():
+        value = flow.resolve(component, name)
+        if value is None or value.text != required:
+            return False
+    return True

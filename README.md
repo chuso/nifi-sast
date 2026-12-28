@@ -21,7 +21,7 @@ reports the line of the affected property so that review tools show it next to t
 | REM-01 | H2 database URL, or JNDI URL with a scheme that NiFi does not allow by default | warning | CWE-94 |
 | REM-02 | Library, such as a database driver, loaded from a remote URL | error | CWE-829 |
 | ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
-| ENC-02 | Server Processor, such as `ListenHTTP`, without an *SSL Context Service* | warning | CWE-319 |
+| ENC-02 | Server, such as `ListenHTTP`, without an *SSL Context Service* | warning | CWE-319 |
 | ENC-03 | *SSL Context Service* set to a TLS version older than the minimum (TLS 1.2 by default) | warning | CWE-327 |
 | ENC-04 | FTP client Processor, such as `GetFTP` | warning | CWE-319 |
 | INJ-01 | External data in an SQL statement | error | CWE-89 |

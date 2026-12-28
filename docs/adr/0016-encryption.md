@@ -20,8 +20,9 @@ organizations already ask for TLS 1.3.
 
 ## Decision
 
-- **ENC-02** reports Processors that accept connections and can use TLS, but have no *SSL Context
-  Service*. If TLS depends on another property, as in `ListenSyslog`, which only supports it over
+- **ENC-02** reports components that accept connections and can use TLS, but have no *SSL Context
+  Service*. They are the same as in `RequireServerSSLContextService`, a rule that NiFi can apply to
+  the flows of an instance. If TLS depends on another property, as in `ListenSyslog`, which only supports it over
   TCP, that property is also checked.
 - **ENC-03** reports services set to a version older than a minimum. It is TLS 1.2 by default, and
   `min-tls-version` can raise it to TLS 1.3. It cannot be lowered: an old version that is needed is
@@ -37,6 +38,6 @@ do not depend on the configuration.
   TLS 1.2. Changing it to `TLSv1.3` would not prevent that in most Processors. The real minimum is
   set in Java or at the other end.
 - The value `SSL` is not reported either: it does not set a version.
-- Servers that are Controller Services, such as `JettyWebSocketServer`, are not checked by ENC-02.
+- The rule of NiFi also reports `ListenSyslog` over UDP, where TLS is not available. ENC-02 does not.
 - To update the lists in `knowledge.yaml`, look in the source of NiFi for the uses of
-  `SSLContextProvider` in Processors that listen on a port, and for the property `TLS Protocol`.
+  `SSLContextProvider` in components that listen on a port, and for the property `TLS Protocol`.

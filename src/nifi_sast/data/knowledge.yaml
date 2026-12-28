@@ -5,7 +5,7 @@ client_url_properties:
   org.apache.nifi.processors.standard.InvokeHTTP:
     - HTTP URL
 
-# Processors that accept connections and can encrypt them with an SSL Context Service (ENC-02).
+# Components that accept connections and can encrypt them with an SSL Context Service (ENC-02).
 # Those that cannot, such as ListenUDP, are left out, and so are those that require the service,
 # such as ListenOTLP. How to update this list and the following ones: ADR 0016.
 tls_servers:
@@ -18,6 +18,7 @@ tls_servers:
     requires:
       Protocol: TCP
   org.apache.nifi.processors.standard.ListenTCP: *tls_server
+  org.apache.nifi.websocket.jetty.JettyWebSocketServer: *tls_server
 
 # Controller Services that configure TLS, and their property with the version (ENC-03).
 tls_version_properties:

@@ -57,7 +57,7 @@ class ContentWriter(StrictModel):
 
 
 class TlsServer(StrictModel):
-    """A Processor that accepts connections and can encrypt them."""
+    """A component that accepts connections and can encrypt them."""
 
     ssl_property: str
     """Property with the *SSL Context Service*."""

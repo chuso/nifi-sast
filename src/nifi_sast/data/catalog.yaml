@@ -58,14 +58,14 @@ rules:
       configure an SSL Context Service that trusts it.
   - id: ENC-02
     name: server-without-tls
-    title: "Server Processor without an SSL Context Service"
+    title: "Server without an SSL Context Service"
     severity: warning
     cwe: 319
     description: >-
-      The Processor accepts connections without encryption. The data it receives, and the
+      The component accepts connections without encryption. The data it receives, and the
       credentials of its clients, can be read or modified on the network.
     remediation: >-
-      Configure an SSL Context Service in the Processor and, if appropriate, require a certificate
+      Configure an SSL Context Service in the component and, if appropriate, require a certificate
       from the clients.
   - id: ENC-03
     name: old-tls-version
