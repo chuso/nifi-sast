@@ -11,6 +11,7 @@ from nifi_sast.external_data import (
     ExternalDataFlow,
     carries,
 )
+from nifi_sast.knowledge import load_knowledge
 from nifi_sast.model import build_flow
 from tests.unit.flow_builders import connection, flow_file, group, knowledge, processor
 
@@ -26,6 +27,20 @@ KNOWLEDGE = knowledge(
         "Extract": {"relationship": "matched", "requires": {"Destination": "attribute"}}
     },
     attribute_writers={"Update": ["success"]},
+    content_writers={
+        "Replace": {
+            "relationship": "success",
+            "cases": [
+                {
+                    "when": {"Strategy": ["All"]},
+                    "properties": ["Value"],
+                    "replaces": True,
+                    "content_reference": r"\$\d",
+                },
+                {"when": {"Strategy": ["Append", "Prepend"]}, "properties": ["Value"]},
+            ],
+        }
+    },
     new_content={"Query": ["success"]},
     non_text_functions=["isEmpty", "toNumber"],
 )
@@ -152,6 +167,86 @@ class TestWriters:
 
     def test_other_relationships_do_not_write(self) -> None:
         assert self.update("failure", id="${http.id}") == {Content(), HTTP}
+
+
+class TestContentWriters:
+    def write(
+        self, strategy: str, value: str, relationship: str = "success", source: str = "Listen"
+    ) -> set[ExternalData]:
+        replace = processor("Replace", {"Strategy": strategy, "Value": value}, type_="Replace")
+        return arriving(
+            [LISTEN, processor("Query", type_="Query"), replace],
+            connection("Listen", "Query", "success"),
+            connection(source, "Replace", "success"),
+            connection("Replace", "End", relationship),
+        )
+
+    def test_fixed_text_replaces_the_content(self) -> None:
+        assert self.write("All", "fixed") == {HTTP}
+
+    def test_text_added_to_the_content_keeps_it(self) -> None:
+        assert self.write("Prepend", "fixed") == {Content(), HTTP}
+
+    @pytest.mark.parametrize("strategy", ["All", "Append"])
+    def test_external_attribute_makes_the_content_external(self, strategy: str) -> None:
+        assert self.write(strategy, "x ${http.id}", source="Query") == {Content(), HTTP}
+
+    def test_value_that_cannot_contain_text(self) -> None:
+        assert self.write("All", "x ${http.id:toNumber()}", source="Query") == {HTTP}
+
+    def test_reference_to_the_replaced_content(self) -> None:
+        assert self.write("All", "x $1") == {Content(), HTTP}
+        assert self.write("All", "x $1", source="Query") == {HTTP}
+
+    def test_property_that_is_not_used_by_the_strategy(self) -> None:
+        assert self.write("Other", "${http.id}", source="Query") == {HTTP}
+
+    def test_other_relationships_do_not_write(self) -> None:
+        assert self.write("All", "fixed", "failure") == {Content(), HTTP}
+
+
+@pytest.mark.parametrize(
+    ("changes", "external"),
+    [
+        ({}, False),
+        ({"Replacement Value": "SELECT '$1'"}, True),
+        ({"Replacement Value": "SELECT '${filename}'"}, True),
+        ({"Search Value": "[0-9]+"}, True),
+        ({"Line-by-Line Evaluation Mode": "First-Line"}, True),
+        ({"Replacement Strategy": "Always Replace"}, False),
+        ({"Replacement Strategy": "Always Replace", "Replacement Value": "SELECT '$1'"}, False),
+        ({"Replacement Strategy": "Literal Replace"}, True),
+        ({"Replacement Strategy": "Append"}, True),
+        ({"Replacement Strategy": "Surround"}, True),
+    ],
+)
+def test_content_written_by_replace_text(changes: dict[str, str | None], external: bool) -> None:
+    """The packaged knowledge of ReplaceText, from its default values."""
+    standard = "org.apache.nifi.processors.standard"
+    properties: dict[str, str | None] = {
+        "Replacement Strategy": "Regex Replace",
+        "Search Value": "(?s)(^.*$)",
+        "Replacement Value": "SELECT 1",
+        "Evaluation Mode": "Line-by-Line",
+        "Line-by-Line Evaluation Mode": "All",
+    }
+    root = group(
+        "Root",
+        [
+            processor("Listen", type_=f"{standard}.ListenHTTP"),
+            processor("Replace", properties | changes, type_=f"{standard}.ReplaceText"),
+            processor("End", type_="End"),
+        ],
+        connections=[
+            connection("Listen", "Replace", "success"),
+            connection("Replace", "End", "success"),
+        ],
+    )
+    flow = build_flow(flow_file(root))
+
+    traces = ExternalDataFlow(flow, load_knowledge()).arriving_at(flow.processors[-1])
+
+    assert (Content() in {trace.data for trace in traces}) is external
 
 
 def test_new_content_is_not_external() -> None:

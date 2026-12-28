@@ -19,8 +19,14 @@ and consumers of Kafka, JMS, AMQP and MQTT. Those that read files or call other 
 `GetFile` or `InvokeHTTP`, are not sources: their origin is usually known, and they would add noise.
 
 **Processors in between.** `EvaluateJsonPath` and `ExtractText` move data from the content to
-attributes, and `UpdateAttribute` copies or overwrites them. Queries and HTTP requests replace the
-content. The rest are assumed to change nothing.
+attributes, and `UpdateAttribute` copies or overwrites them. `ReplaceText` writes to the content,
+and only some of its strategies replace all of it. Its default one does, unless the new text
+contains a reference such as `$1`. Queries, HTTP requests and Processors that fetch files also
+replace the content. The rest are assumed to change nothing.
+
+**Statements in the content.** `PutSQL` and `ExecuteSQL` execute the content of the FlowFile if
+they have no statement in their properties. The finding is about the component, because there is no
+property to point at.
 
 **What makes data safe.** Only Expression Language functions whose result is a number, a date or a
 boolean, and being only the condition of an `ifElse`. Replacements and validations with regular
@@ -33,8 +39,11 @@ Conditions are not evaluated.
 
 - Validated data is reported, as in `${id:matches('[0-9]+'):ifElse(${id}, '0')}` or after a
   `RouteOnAttribute`. It is a known false positive, and can be silenced.
-- A statement built in the content, for example with `ReplaceText`, and then executed by `PutSQL`
-  is not detected yet.
+- A flow that receives SQL statements and executes them is reported, even if it is what its author
+  wanted: whoever can send data to it controls the database.
+- With the *Substitute Variables* strategy, `ReplaceText` replaces `${name}` in the content that
+  arrives. That content is not in the flow file, so the attributes it uses are unknown and lost.
+- `PutDatabaseRecord` can execute SQL stored in a field of a record. This is not detected.
 - Data written by scripts, by the advanced rules of `UpdateAttribute` or by Processors that are not
   in `knowledge.yaml` is lost. Deleting attributes with `UpdateAttribute` is ignored.
 - `ListenHTTP` also accepts packaged FlowFiles, whose sender can choose any attribute. This is not

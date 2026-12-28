@@ -21,6 +21,16 @@ cases:
     - rule: INJ-01
       component: List orders
       property: SQL Pre-Query
+  # The statement is in the content of the FlowFile, so the finding has no property.
+  statement-in-content:
+    - rule: INJ-01
+      component: Save visit
+  query-in-content:
+    - rule: INJ-01
+      component: Find stock
+  received-statement:
+    - rule: INJ-01
+      component: Run statement
   # Known false positive: the value is validated, but the rule does not judge regular expressions.
   validated-with-if-else:
     - rule: INJ-01
@@ -33,6 +43,8 @@ cases:
   # Known false negative: the advanced rules of UpdateAttribute are not analysed.
   missed-advanced-rule: []
   control-sql-parameters: []
+  control-markers-in-content: []
+  control-content-not-executed: []
   control-number: []
   control-overwritten: []
   control-condition-only: []
