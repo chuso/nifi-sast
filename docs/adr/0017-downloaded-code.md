@@ -12,13 +12,16 @@ in the flow.
 
 ## Decision
 
-The rule looks for a download with `curl` or `wget` that is executed in one of these ways:
+The rule looks for a download with `curl`, `wget`, `gsutil cp` or `aws s3 cp` that is executed in one
+of these ways:
 
 - It is piped to an interpreter that reads the code from its standard input, such as `| sh` or
   `| sudo bash -s`. With `python3 -c` or the name of a script, the download is only data.
 - It is the code itself, as in `bash <(curl ...)`, `eval "$(curl ...)"` or `bash -c "$(curl ...)"`.
 - It is followed by `chmod +x`, or a numeric mode in which the owner can execute the file.
-- An interpreter runs a file with the same name as the one downloaded.
+- A file with the same name as the one downloaded is run, directly or with an interpreter.
+- It is saved in a variable that is the code of `eval` or `bash -c`. Variables are not followed in
+  any other way.
 
 Regular expressions are used instead of a parser of shell commands. A parser would not understand
 the commands inside a script in Groovy or Python, where the same expressions work.
@@ -26,6 +29,16 @@ the commands inside a script in Groovy or Python, where the same expressions wor
 The arguments of a command are analysed together, because they can be in several properties. The URL
 does not need to have a scheme, which `curl` does not require. Parameters without a known value and
 expressions are replaced with a fixed text, so that they do not hide the rest of the command.
+
+These tools were considered. None of them finds commands inside a script in another language, or
+separated into several properties. The forms that they detect were used to check the rule, except
+those about packages.
+
+- **Semgrep** has rules for `curl` piped to `bash` or used in `eval`. They do not cover `wget` or
+  `sh`, and it would be a large dependency for two rules.
+- **OpenSSF Scorecard** looks for downloads that are executed later, with a parser of shell. It is a
+  separate program written in Go, and expects whole scripts in files.
+- **ShellCheck** looks for mistakes in scripts, and does not report downloads that are executed.
 
 ## Consequences
 
@@ -35,4 +48,6 @@ expressions are replaced with a fixed text, so that they do not hide the rest of
   PowerShell, are not detected. Neither are commands that are hidden on purpose, for example encoded
   in Base64. EXEC-01 still reports the component.
 - A script outside the flow, in *Script File* or in the command, is not analysed.
+- Packages installed without a fixed version and hash, as in `pip install`, are not reported. They
+  are also downloaded code, but it is a different problem with a different solution.
 - `chmod +x` after an unrelated download in the same command is reported.

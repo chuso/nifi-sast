@@ -29,6 +29,14 @@ cases:
     - rule: EXEC-02
       component: Create report
       property: Command Arguments
+  saved-in-variable:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  run-directly:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
   script-body:
     - rule: EXEC-02
       component: Prepare server

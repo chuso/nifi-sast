@@ -13,6 +13,8 @@ components can run arbitrary code.
 | `command-substitution` | `eval "$(curl ...)"` | Finding in *Command Arguments* |
 | `process-substitution` | `bash <(curl ...)` | Finding in *Command Arguments* |
 | `url-in-parameter` | Pipes to `sudo bash -s` a script whose URL is in a parameter | Finding in *Command Arguments* |
+| `saved-in-variable` | Saves the download in a variable and runs it with `eval` | Finding in *Command Arguments* |
+| `run-directly` | Copies a program from Amazon S3 with `aws s3 cp` and runs it | Finding in *Command Arguments* |
 | `script-body` | Runs `curl ... \| bash` from a Groovy script | Finding in *Script Body* |
 | `verified-with-hash` | As `saved-and-executed`, but it checks the file with `sha256sum` before | Finding. **Known false positive** |
 | `missed-script-download` | Downloads and evaluates code with functions of Groovy | No findings. **Known false negative** |

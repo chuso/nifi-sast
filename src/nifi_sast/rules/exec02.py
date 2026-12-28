@@ -22,8 +22,10 @@ class DownloadedCode(Rule):
         for component in flow.components:
             code = _code(flow, component, knowledge)
             # The arguments of a command can be in several properties, and only make sense together.
-            if downloads_and_executes("\n".join(code.values())):
-                name = next(name for name, text in code.items() if has_download(text))
+            if downloads_and_executes(";".join(code.values())):
+                # A download could be split between two properties.
+                names = [name for name, text in code.items() if has_download(text)] or [*code]
+                name = names[0]
                 message = (
                     f"{component.short_type} '{component.name}' downloads code and executes it"
                 )

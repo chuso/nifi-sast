@@ -24,6 +24,19 @@ def test_arguments_in_several_properties() -> None:
     assert finding.property_name == "argument.2"
 
 
+def test_each_argument_in_its_own_property_is_not_a_command() -> None:
+    # The path is an argument of curl, and not the next command.
+    arguments = ["30", "curl", "https://host/a.csv", "-o", "/data/a.csv"]
+
+    assert findings({f"argument.{i}": text for i, text in enumerate(arguments)}) == []
+
+
+def test_download_split_between_properties() -> None:
+    (finding,) = findings({"argument.1": "aws --profile", "argument.2": "a s3 cp s3://b/x - | sh"})
+
+    assert finding.property_name == "argument.1"
+
+
 def test_unknown_values_do_not_hide_the_command() -> None:
     assert len(findings({"Arguments": "-c;curl #{url} | sh"})) == 1
     assert len(findings({"Arguments": "-c;curl ${url} | sh"})) == 1
