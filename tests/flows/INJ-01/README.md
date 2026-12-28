@@ -26,6 +26,9 @@ declared in [`expected.yml`](expected.yml).
 | `control-not-connected` | It does not: the request and the query are not connected | No findings |
 | `control-database-value` | It does not: the value comes from the result of another query | No findings |
 
+In the two cases with `?` markers, `sql.args.1.type` is `12`, the JDBC code of `VARCHAR` in
+`java.sql.Types`.
+
 ## Nested branches
 
 ```mermaid
