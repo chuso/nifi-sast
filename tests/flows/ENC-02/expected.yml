@@ -1,0 +1,19 @@
+# Expected findings for each ENC-02 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  listen-http:
+    - rule: ENC-02
+      component: Receive orders
+  handle-http-request:
+    - rule: ENC-02
+      component: Orders API
+  listen-tcp-and-ftp:
+    - rule: ENC-02
+      component: Receive readings
+    - rule: ENC-02
+      component: Receive files
+  listen-syslog-tcp:
+    - rule: ENC-02
+      component: Receive logs
+  control-listen-http-tls: []
+  control-listen-syslog-udp: []

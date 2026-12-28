@@ -56,9 +56,26 @@ class ContentWriter(StrictModel):
     """The first one that applies is used."""
 
 
+class TlsServer(StrictModel):
+    """A Processor that accepts connections and can encrypt them."""
+
+    ssl_property: str
+    """Property with the *SSL Context Service*."""
+
+    requires: Mapping[str, str] = {}
+    """Values that other properties must have for TLS to be available."""
+
+
 class Knowledge(StrictModel):
     client_url_properties: Mapping[str, list[str]]
     """Fully qualified type of each client Processor and the properties that hold a URL."""
+
+    tls_servers: Mapping[str, TlsServer]
+
+    tls_version_properties: Mapping[str, str]
+    """Controller Services that configure TLS, and their property with the version."""
+
+    ftp_client_processors: Set[str]
 
     http_header_processors: Set[str]
     """Fully qualified types that send their dynamic properties as HTTP request headers."""

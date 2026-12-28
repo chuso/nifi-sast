@@ -20,3 +20,4 @@ Each topic has a single record, which is updated when the decision changes.
 | [0013](0013-expression-language.md) | Expression Language is parsed with a parser of our own, and not evaluated |
 | [0014](0014-external-data.md) | External data is followed one piece at a time |
 | [0015](0015-remote-resources.md) | REM rules follow the checks of NiFi |
+| [0016](0016-encryption.md) | ENC rules check what the flow sets, not what is negotiated |

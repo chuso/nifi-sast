@@ -16,6 +16,9 @@ def knowledge(**fields: Any) -> Knowledge:
     """Component knowledge with only the given fields; the rest is empty."""
     empty: dict[str, Any] = {
         "client_url_properties": {},
+        "tls_servers": {},
+        "tls_version_properties": {},
+        "ftp_client_processors": [],
         "execute_code_components": [],
         "http_header_processors": [],
         "external_sources": {},

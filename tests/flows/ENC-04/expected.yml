@@ -1,0 +1,15 @@
+# Expected findings for each ENC-04 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  get-ftp:
+    - rule: ENC-04
+      component: Collect invoices
+  list-and-fetch-ftp:
+    - rule: ENC-04
+      component: List invoices
+    - rule: ENC-04
+      component: Fetch invoice
+  put-ftp:
+    - rule: ENC-04
+      component: Send report
+  control-sftp: []

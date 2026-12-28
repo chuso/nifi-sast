@@ -1,0 +1,13 @@
+# Expected findings for each ENC-03 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  tls-1-0:
+    - rule: ENC-03
+      component: Legacy ERP TLS
+      property: TLS Protocol
+  tls-1-1-parameter:
+    - rule: ENC-03
+      component: Partner TLS
+      property: TLS Protocol
+  control-tls: []
+  control-tls-1-2: []

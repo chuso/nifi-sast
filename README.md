@@ -21,6 +21,9 @@ reports the line of the affected property so that review tools show it next to t
 | REM-01 | H2 database URL, or JNDI URL with a scheme that NiFi does not allow by default | warning | CWE-94 |
 | REM-02 | Library, such as a database driver, loaded from a remote URL | error | CWE-829 |
 | ENC-01 | `http://` URL in a client Processor, literal or built from parameters | warning | CWE-319 |
+| ENC-02 | Server Processor, such as `ListenHTTP`, without an *SSL Context Service* | warning | CWE-319 |
+| ENC-03 | *SSL Context Service* set to a TLS version older than the minimum (TLS 1.2 by default) | warning | CWE-327 |
+| ENC-04 | FTP client Processor, such as `GetFTP` | warning | CWE-319 |
 | INJ-01 | External data in an SQL statement | error | CWE-89 |
 
 ## Usage
@@ -64,6 +67,9 @@ but do not fail the analysis unless `--fail-on note` is used.
 # Lowest severity that fails the analysis: note, warning (default) or error.
 fail-on: warning
 
+# Oldest TLS version that ENC-03 accepts: "1.2" (default) or "1.3".
+min-tls-version: "1.2"
+
 # Findings that have been reviewed and accepted. They are left out of the reports.
 silence:
   - rule: ENC-01
@@ -77,6 +83,10 @@ silence:
 ```
 
 The text report shows the values an entry needs under each finding.
+
+`min-tls-version` applies to versions set in the flow, such as `TLSv1.2`. It does not guarantee
+that every connection uses that version: with the value `TLS`, it is negotiated within the limits
+of Java and the other end ([ADR 0016](docs/adr/0016-encryption.md)).
 
 Parameter values that are not in the flow file, such as sensitive parameters or values removed by
 the Git registry client, are not checked: they belong to each environment's configuration.
