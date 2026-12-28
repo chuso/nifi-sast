@@ -12,6 +12,8 @@ declared in [`expected.yml`](expected.yml).
 | `query-in-parameter` | An HTTP header, used by a statement stored in a NiFi parameter | Finding in *SQL Statement* |
 | `pre-query` | An HTTP header, used in the statement that runs before the query | Finding in *SQL Pre-Query* |
 | `validated-with-if-else` | A parameter of the URL that is only used if it is a number | Finding. **Known false positive** |
+| `missed-script-attribute` | A parameter of the URL that a script copies to another attribute | Only EXEC-01, for the script. **Known false negative** |
+| `missed-advanced-rule` | A parameter of the URL that an advanced rule of `UpdateAttribute` copies over a fixed value | No findings. **Known false negative** |
 | `control-sql-parameters` | As the value of a `?` marker, in `sql.args.1.value` | No findings |
 | `control-number` | Converted with `toNumber()` | No findings |
 | `control-overwritten` | It does not: the attribute is overwritten with a fixed value | No findings |
