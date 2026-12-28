@@ -1,0 +1,21 @@
+# Expected findings for each REM-01 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  jdbc-h2:
+    - rule: REM-01
+      component: Test database
+      property: Database Connection URL
+  jdbc-h2-parameter:
+    - rule: REM-01
+      component: Local database
+      property: Database Connection URL
+  jndi-ldap-service:
+    - rule: REM-01
+      component: Message broker
+      property: JNDI Provider URL
+  jndi-rmi-processor:
+    - rule: REM-01
+      component: Consume orders
+      property: JNDI Provider URL
+  control-jdbc-postgresql: []
+  control-jndi-tcp: []

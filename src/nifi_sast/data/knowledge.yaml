@@ -179,3 +179,35 @@ sql_from_content:
   org.apache.nifi.processors.standard.ExecuteSQL: SQL Query
   org.apache.nifi.processors.standard.ExecuteSQLRecord: SQL Query
   org.apache.nifi.processors.standard.PutSQL: SQL Statement
+
+# Components that connect to a database, and the properties with its URL (REM-01). How to update
+# this list and the following ones: ADR 0015.
+jdbc_url_properties:
+  org.apache.nifi.dbcp.DBCPConnectionPool: [Database Connection URL]
+  org.apache.nifi.dbcp.HadoopDBCPConnectionPool: [Database Connection URL]
+  org.apache.nifi.dbcp.HikariCPConnectionPool: [Database Connection URL]
+  org.apache.nifi.snowflake.service.SnowflakeComputingConnectionPool: [Database Connection URL]
+
+# Components that use JNDI, and the properties with the URL of the provider (REM-01).
+jndi_url_properties:
+  org.apache.nifi.jms.cf.JndiJmsConnectionFactoryProvider: [JNDI Provider URL]
+  org.apache.nifi.jms.processors.ConsumeJMS: [JNDI Provider URL]
+  org.apache.nifi.jms.processors.PublishJMS: [JNDI Provider URL]
+
+# JNDI URL schemes that NiFi 2.8.0 allows by default (REM-01).
+jndi_allowed_schemes: [file, jgroups, ssl, t3, t3s, tcp, udp, vm]
+
+# Components that load Java libraries, and the properties with their location, which can be a URL
+# (REM-02).
+library_properties:
+  org.apache.nifi.cdc.mysql.processors.CaptureChangeMySQL: [MySQL Driver Locations]
+  org.apache.nifi.dbcp.DBCPConnectionPool: [Database Driver Locations]
+  org.apache.nifi.dbcp.HadoopDBCPConnectionPool: [Database Driver Locations]
+  org.apache.nifi.dbcp.HikariCPConnectionPool: [Database Driver Locations]
+  org.apache.nifi.graph.TinkerpopClientService: [Extension Libraries]
+  org.apache.nifi.jms.cf.JMSConnectionFactoryProvider: [JMS Client Libraries]
+  org.apache.nifi.jms.cf.JndiJmsConnectionFactoryProvider: [JNDI / JMS Client Libraries]
+  org.apache.nifi.jms.processors.ConsumeJMS: &jms_libraries
+    - JMS Client Libraries
+    - JNDI / JMS Client Libraries
+  org.apache.nifi.jms.processors.PublishJMS: *jms_libraries

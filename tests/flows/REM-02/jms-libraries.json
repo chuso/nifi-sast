@@ -1,0 +1,272 @@
+{
+  "flowContents": {
+    "identifier": "93d27b12-7429-37bc-acc9-34428358ffc3",
+    "instanceIdentifier": "bd25095f-01a2-1000-0f63-5c4fdfd41b31",
+    "name": "REM-02 jms-libraries",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "d7cb1dcd-1a52-3a18-a42a-45fced33fdcc",
+        "instanceIdentifier": "bd250966-01a2-1000-8ae1-ca6d85013b3c",
+        "name": "Publish orders",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.jms.processors.PublishJMS",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-jms-processors-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Attributes to Send as JMS Headers": ".*",
+          "JMS SSL Context Service": null,
+          "User Name": null,
+          "JNDI Initial Context Factory Class": null,
+          "Message Body Type": "bytes",
+          "Allow Illegal Characters in Header Names": "false",
+          "Destination Name": "orders",
+          "JMS Connection Factory Implementation Class": "org.apache.activemq.ActiveMQConnectionFactory",
+          "Record Reader": null,
+          "JMS Client Libraries": "https://files.example.invalid/activemq-client.jar",
+          "Connection Factory Service": null,
+          "JNDI Name of the Connection Factory": null,
+          "Connection Client ID": null,
+          "JNDI / JMS Client Libraries": null,
+          "Record Writer": null,
+          "JNDI Principal": null,
+          "Destination Type": "QUEUE",
+          "JNDI Provider URL": null,
+          "JMS Broker URI": "ssl://broker.example.invalid:61617",
+          "Character Set": "UTF-8",
+          "Maximum Batch Size": "1"
+        },
+        "propertyDescriptors": {
+          "Attributes to Send as JMS Headers": {
+            "name": "Attributes to Send as JMS Headers",
+            "displayName": "Attributes to Send as JMS Headers",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JMS SSL Context Service": {
+            "name": "JMS SSL Context Service",
+            "displayName": "JMS SSL Context Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "User Name": {
+            "name": "User Name",
+            "displayName": "User Name",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Initial Context Factory Class": {
+            "name": "JNDI Initial Context Factory Class",
+            "displayName": "JNDI Initial Context Factory Class",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Message Body Type": {
+            "name": "Message Body Type",
+            "displayName": "Message Body Type",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Allow Illegal Characters in Header Names": {
+            "name": "Allow Illegal Characters in Header Names",
+            "displayName": "Allow Illegal Characters in Header Names",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Credentials": {
+            "name": "JNDI Credentials",
+            "displayName": "JNDI Credentials",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          },
+          "Destination Name": {
+            "name": "Destination Name",
+            "displayName": "Destination Name",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JMS Connection Factory Implementation Class": {
+            "name": "JMS Connection Factory Implementation Class",
+            "displayName": "JMS Connection Factory Implementation Class",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Record Reader": {
+            "name": "Record Reader",
+            "displayName": "Record Reader",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JMS Client Libraries": {
+            "name": "JMS Client Libraries",
+            "displayName": "JMS Client Libraries",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "MULTIPLE",
+              "resourceTypes": [
+                "FILE",
+                "DIRECTORY",
+                "URL"
+              ]
+            }
+          },
+          "Connection Factory Service": {
+            "name": "Connection Factory Service",
+            "displayName": "Connection Factory Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Name of the Connection Factory": {
+            "name": "JNDI Name of the Connection Factory",
+            "displayName": "JNDI Name of the Connection Factory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Connection Client ID": {
+            "name": "Connection Client ID",
+            "displayName": "Connection Client ID",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI / JMS Client Libraries": {
+            "name": "JNDI / JMS Client Libraries",
+            "displayName": "JNDI / JMS Client Libraries",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "MULTIPLE",
+              "resourceTypes": [
+                "FILE",
+                "DIRECTORY",
+                "URL"
+              ]
+            }
+          },
+          "Record Writer": {
+            "name": "Record Writer",
+            "displayName": "Record Writer",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Principal": {
+            "name": "JNDI Principal",
+            "displayName": "JNDI Principal",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Destination Type": {
+            "name": "Destination Type",
+            "displayName": "Destination Type",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Provider URL": {
+            "name": "JNDI Provider URL",
+            "displayName": "JNDI Provider URL",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JMS Broker URI": {
+            "name": "JMS Broker URI",
+            "displayName": "JMS Broker URI",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Character Set": {
+            "name": "Character Set",
+            "displayName": "Character Set",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Password": {
+            "name": "Password",
+            "displayName": "Password",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          },
+          "Maximum Batch Size": {
+            "name": "Maximum Batch Size",
+            "displayName": "Maximum Batch Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "93d27b12-7429-37bc-acc9-34428358ffc3"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

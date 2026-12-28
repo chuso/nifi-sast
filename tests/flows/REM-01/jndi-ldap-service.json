@@ -1,0 +1,122 @@
+{
+  "flowContents": {
+    "identifier": "5cfeb6c6-db35-388d-900f-dd019f0d57d8",
+    "instanceIdentifier": "bd25079b-01a2-1000-0810-85805aabc348",
+    "name": "REM-01 jndi-ldap-service",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [
+      {
+        "identifier": "4561abdc-815e-31f4-ab31-ae4f51ad0426",
+        "instanceIdentifier": "bd2507a1-01a2-1000-b83c-d61377efde04",
+        "name": "Message broker",
+        "comments": "",
+        "type": "org.apache.nifi.jms.cf.JndiJmsConnectionFactoryProvider",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-jms-processors-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "JNDI Initial Context Factory Class": "com.sun.jndi.ldap.LdapCtxFactory",
+          "JNDI Name of the Connection Factory": "ConnectionFactory",
+          "JNDI / JMS Client Libraries": null,
+          "JNDI Principal": null,
+          "JNDI Provider URL": "ldap://directory.example.invalid:389/o=jms"
+        },
+        "propertyDescriptors": {
+          "JNDI Initial Context Factory Class": {
+            "name": "JNDI Initial Context Factory Class",
+            "displayName": "JNDI Initial Context Factory Class",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Name of the Connection Factory": {
+            "name": "JNDI Name of the Connection Factory",
+            "displayName": "JNDI Name of the Connection Factory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI / JMS Client Libraries": {
+            "name": "JNDI / JMS Client Libraries",
+            "displayName": "JNDI / JMS Client Libraries",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "MULTIPLE",
+              "resourceTypes": [
+                "FILE",
+                "DIRECTORY",
+                "URL"
+              ]
+            }
+          },
+          "JNDI Credentials": {
+            "name": "JNDI Credentials",
+            "displayName": "JNDI Credentials",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          },
+          "JNDI Principal": {
+            "name": "JNDI Principal",
+            "displayName": "JNDI Principal",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "JNDI Provider URL": {
+            "name": "JNDI Provider URL",
+            "displayName": "JNDI Provider URL",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.jms.cf.JMSConnectionFactoryProviderDefinition",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-jms-cf-service-nar",
+              "version": "2.8.0"
+            }
+          }
+        ],
+        "scheduledState": "DISABLED",
+        "bulletinLevel": "WARN",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "5cfeb6c6-db35-388d-900f-dd019f0d57d8"
+      }
+    ],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

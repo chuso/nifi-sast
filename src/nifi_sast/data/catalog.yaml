@@ -23,6 +23,28 @@ rules:
     remediation: >-
       Move the value to a sensitive parameter and refer to it from a sensitive property. Revoke the
       exposed credential, because it stays in the history even after the flow is corrected.
+  - id: REM-01
+    name: unsafe-connection-url
+    title: "H2 database URL, or JNDI URL with a scheme that is not allowed by default"
+    severity: warning
+    cwe: 94
+    description: >-
+      The URL of an H2 database can run code when the connection opens. A JNDI URL with a scheme
+      such as LDAP or RMI can make NiFi deserialize data from a remote server. NiFi rejects both by
+      default.
+    remediation: >-
+      Do not use jdbc:h2, but the URL of the database the flow connects to, such as
+      jdbc:postgresql://. For JNDI, use one of the schemes allowed by default, such as tcp or ssl.
+  - id: REM-02
+    name: remote-library
+    title: "Library loaded from a remote URL"
+    severity: error
+    cwe: 829
+    description: >-
+      The library, such as a database driver, is code that runs inside NiFi. Whoever controls the
+      URL controls that code.
+    remediation: >-
+      Install the library in the NiFi instance and refer to it with a local path.
   - id: ENC-01
     name: plaintext-http-url
     title: "http:// URL in a client Processor"

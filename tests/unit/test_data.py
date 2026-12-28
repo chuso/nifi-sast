@@ -46,6 +46,22 @@ class TestCatalog:
         assert rule.description
         assert rule.remediation
 
+    def test_packaged_catalog_describes_rem01(self) -> None:
+        rule = load_catalog().get("REM-01")
+
+        assert rule.severity is Severity.WARNING
+        assert rule.cwe == 94
+        assert rule.description
+        assert rule.remediation
+
+    def test_packaged_catalog_describes_rem02(self) -> None:
+        rule = load_catalog().get("REM-02")
+
+        assert rule.severity is Severity.ERROR
+        assert rule.cwe == 829
+        assert rule.description
+        assert rule.remediation
+
     def test_packaged_catalog_describes_inj01(self) -> None:
         rule = load_catalog().get("INJ-01")
 
