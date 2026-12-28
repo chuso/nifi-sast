@@ -6,6 +6,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import replace
 
+from nifi_sast.expression_language import Text
 from nifi_sast.external_data import Content, ExternalDataFlow, Trace, TraceStep
 from nifi_sast.findings import Finding, Location
 from nifi_sast.knowledge import Knowledge
@@ -39,16 +40,28 @@ class InjectionRule(Rule):
     ) -> Iterator[Finding]:
         """A finding for each of the properties whose value can contain external data."""
         for property_name in property_names:
-            found = external_data.attributes_in(processor, property_name)
-            if found:
-                message = (
-                    f"{processor.short_type} '{processor.name}' uses external data in "
-                    f"'{property_name}', through {_describe(list(found))}"
-                )
-                value = flow.resolve(processor, property_name)
-                finding = self.finding_at_property(flow, processor, property_name, message, value)
-                steps = trace_locations(flow, list(found.values()))
-                yield replace(finding, related_locations=(*steps, *finding.related_locations))
+            value = flow.expressions(processor, property_name)
+            yield from self.findings_in_value(flow, processor, property_name, value, external_data)
+
+    def findings_in_value(
+        self,
+        flow: Flow,
+        processor: Component,
+        property_name: str,
+        value: Text,
+        external_data: ExternalDataFlow,
+    ) -> Iterator[Finding]:
+        """A finding if ``value``, which is all or part of a property, can contain external data."""
+        found = external_data.attributes_in(processor, value)
+        if found:
+            message = (
+                f"{processor.short_type} '{processor.name}' uses external data in "
+                f"'{property_name}', through {_describe(list(found))}"
+            )
+            resolved = flow.resolve(processor, property_name)
+            finding = self.finding_at_property(flow, processor, property_name, message, resolved)
+            steps = trace_locations(flow, list(found.values()))
+            yield replace(finding, related_locations=(*steps, *finding.related_locations))
 
 
 def _describe(attributes: list[str]) -> str:

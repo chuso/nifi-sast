@@ -10,7 +10,12 @@ from dataclasses import dataclass, replace
 import re2
 
 from nifi_sast._regex import matches_name
-from nifi_sast.expression_language import AttributeUse, attributes_with_fixed_values
+from nifi_sast.expression_language import (
+    AttributeUse,
+    Text,
+    attribute_uses,
+    attributes_with_fixed_values,
+)
 from nifi_sast.graph import FlowGraph
 from nifi_sast.knowledge import ContentWriterCase, Knowledge
 from nifi_sast.model import Component, Flow
@@ -81,11 +86,11 @@ class ExternalDataFlow:
     def arriving_at(self, processor: Component) -> list[Trace]:
         return list(self._arriving[processor.path].values())
 
-    def attributes_in(self, processor: Component, property_name: str) -> dict[str, Trace]:
-        """External attributes in the value of a property, each with the way it got there."""
+    def attributes_in(self, processor: Component, value: Text) -> dict[str, Trace]:
+        """External attributes in a value of a Processor, each with the way it got there."""
         found: dict[str, Trace] = {}
         traces = self.arriving_at(processor)
-        for use in self._flow.attribute_uses(processor, property_name):
+        for use in attribute_uses(value):
             trace = next((t for t in traces if carries(use, t.data, self._knowledge)), None)
             if trace is not None:
                 found.setdefault(", ".join(use.names or use.patterns) or "?", trace)

@@ -9,6 +9,7 @@ from nifi_sast.rules.enc04 import FtpClient
 from nifi_sast.rules.exec01 import ExecuteCodeComponent
 from nifi_sast.rules.inj01 import ExternalDataInSql
 from nifi_sast.rules.inj02 import ExternalDataInCommand
+from nifi_sast.rules.inj04 import ExternalDataInServer
 from nifi_sast.rules.rem01 import UnsafeConnectionUrl
 from nifi_sast.rules.rem02 import RemoteLibrary
 from nifi_sast.rules.secr01 import UnprotectedCredential
@@ -27,6 +28,7 @@ def create_rules(config: Config) -> tuple[Rule, ...]:
         FtpClient(),
         ExternalDataInSql(),
         ExternalDataInCommand(),
+        ExternalDataInServer(),
     )
 
 
