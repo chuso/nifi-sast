@@ -1,0 +1,198 @@
+{
+  "flowContents": {
+    "identifier": "579a578e-1478-3fde-b480-4d63463bc0ac",
+    "instanceIdentifier": "be3a2326-01a2-1000-e507-aa2553d3d7ff",
+    "name": "ENC-02 listen-syslog-tcp",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "fad8b99c-44a8-3bed-a928-722a9bf0588c",
+        "instanceIdentifier": "be3a232d-01a2-1000-9047-a336b6937541",
+        "name": "Receive logs",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.ListenSyslog",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Max Size of Socket Buffer": "1 MB",
+          "Local Network Interface": null,
+          "Max Batch Size": "1",
+          "Receive Buffer Size": "65507 B",
+          "Message Delimiter": "\\n",
+          "TCP Port": "6514",
+          "SSL Context Service": null,
+          "Worker Threads": "2",
+          "UDP Port": null,
+          "Parse Messages": "true",
+          "Protocol": "TCP",
+          "Client Auth": "REQUIRED",
+          "Character Set": "UTF-8",
+          "Max Size of Message Queue": "10000"
+        },
+        "propertyDescriptors": {
+          "Max Size of Socket Buffer": {
+            "name": "Max Size of Socket Buffer",
+            "displayName": "Max Size of Socket Buffer",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Local Network Interface": {
+            "name": "Local Network Interface",
+            "displayName": "Local Network Interface",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Batch Size": {
+            "name": "Max Batch Size",
+            "displayName": "Max Batch Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Receive Buffer Size": {
+            "name": "Receive Buffer Size",
+            "displayName": "Receive Buffer Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Message Delimiter": {
+            "name": "Message Delimiter",
+            "displayName": "Message Delimiter",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "TCP Port": {
+            "name": "TCP Port",
+            "displayName": "TCP Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "listenPortDefinition": {
+              "transportProtocol": "TCP",
+              "applicationProtocols": [
+                "syslog"
+              ]
+            }
+          },
+          "SSL Context Service": {
+            "name": "SSL Context Service",
+            "displayName": "SSL Context Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Worker Threads": {
+            "name": "Worker Threads",
+            "displayName": "Worker Threads",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "UDP Port": {
+            "name": "UDP Port",
+            "displayName": "UDP Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "listenPortDefinition": {
+              "transportProtocol": "UDP",
+              "applicationProtocols": [
+                "syslog"
+              ]
+            }
+          },
+          "Parse Messages": {
+            "name": "Parse Messages",
+            "displayName": "Parse Messages",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Protocol": {
+            "name": "Protocol",
+            "displayName": "Protocol",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Client Auth": {
+            "name": "Client Auth",
+            "displayName": "Client Auth",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Character Set": {
+            "name": "Character Set",
+            "displayName": "Character Set",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Size of Message Queue": {
+            "name": "Max Size of Message Queue",
+            "displayName": "Max Size of Message Queue",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "579a578e-1478-3fde-b480-4d63463bc0ac"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

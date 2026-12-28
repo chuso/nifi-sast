@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from nifi_sast.config import Config, load_config
+from nifi_sast.config import Config, TlsVersion, load_config
 from nifi_sast.errors import ConfigurationError
 from nifi_sast.findings import Severity
 
@@ -12,6 +12,24 @@ def test_defaults_fail_on_warning_without_silenced_findings() -> None:
 
     assert config.fail_on is Severity.WARNING
     assert config.silence == []
+    assert config.min_tls_version is TlsVersion.TLS_1_2
+
+
+@pytest.mark.parametrize("value", ["1.3", '"1.3"'])
+def test_minimum_tls_version_can_be_written_without_quotes(tmp_path: Path, value: str) -> None:
+    path = tmp_path / ".nifi-sast.yml"
+    path.write_text(f"min-tls-version: {value}\n", encoding="utf-8")
+
+    assert load_config(path).min_tls_version is TlsVersion.TLS_1_3
+
+
+@pytest.mark.parametrize("value", ["1.1", "TLSv1.3", "1"])
+def test_other_minimum_tls_versions_are_rejected(tmp_path: Path, value: str) -> None:
+    path = tmp_path / ".nifi-sast.yml"
+    path.write_text(f"min-tls-version: {value}\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="min-tls-version"):
+        load_config(path)
 
 
 def test_reads_configuration_file(tmp_path: Path) -> None:

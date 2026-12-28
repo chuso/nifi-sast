@@ -2,7 +2,8 @@
 
 Flows created in NiFi 2.8.0 and exported as flow definitions, with the JSON indented afterwards.
 They are not meant to be run: they have no database connection. The expected result of each case is
-declared in [`expected.yml`](expected.yml).
+declared in [`expected.yml`](expected.yml), which leaves out the ENC-02 findings of the Processors that
+receive the data: they have no *SSL Context Service*.
 
 | Case | How the data reaches the statement | Expected result |
 |---|---|---|

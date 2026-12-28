@@ -56,6 +56,38 @@ rules:
     remediation: >-
       Use an https:// URL. If the server uses a certificate signed by a private authority,
       configure an SSL Context Service that trusts it.
+  - id: ENC-02
+    name: server-without-tls
+    title: "Server without an SSL Context Service"
+    severity: warning
+    cwe: 319
+    description: >-
+      The component accepts connections without encryption. The data it receives, and the
+      credentials of its clients, can be read or modified on the network.
+    remediation: >-
+      Configure an SSL Context Service in the component and, if appropriate, require a certificate
+      from the clients.
+  - id: ENC-03
+    name: old-tls-version
+    title: "SSL Context Service with an old TLS version"
+    severity: warning
+    cwe: 327
+    description: >-
+      The service is set to a TLS version older than the minimum, which is TLS 1.2 unless
+      min-tls-version is configured. TLS 1.0 and TLS 1.1 have known weaknesses and are deprecated.
+      TLS 1.2 cannot use post-quantum cryptography.
+    remediation: >-
+      Set TLS Protocol to TLS, which negotiates the latest version supported by both ends.
+  - id: ENC-04
+    name: ftp-client
+    title: "FTP client Processor"
+    severity: warning
+    cwe: 319
+    description: >-
+      FTP sends the data, the user and the password without encryption, so they can be read or
+      modified on the network. The FTP Processors of NiFi do not support encryption.
+    remediation: >-
+      Use the equivalent SFTP Processor: GetSFTP, ListSFTP, FetchSFTP or PutSFTP.
   - id: INJ-01
     name: external-data-in-sql
     title: "External data in an SQL statement"

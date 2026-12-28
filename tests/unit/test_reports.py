@@ -5,6 +5,7 @@ from typing import Any
 import jsonschema
 import pytest
 
+from nifi_sast.catalog import load_catalog
 from nifi_sast.config import Config, Silence
 from nifi_sast.report.sarif import render_sarif
 from nifi_sast.report.text import render_text
@@ -91,7 +92,7 @@ class TestSarif:
         rule = rules["ENC-01"]
 
         assert driver["name"] == "nifi-sast"
-        assert set(rules) == {"EXEC-01", "SECR-01", "REM-01", "REM-02", "ENC-01", "INJ-01"}
+        assert set(rules) == {rule.id for rule in load_catalog().rules}
         assert rule["defaultConfiguration"]["level"] == "warning"
         assert "external/cwe/cwe-319" in rule["properties"]["tags"]
         assert rule["properties"]["security-severity"] == "5.5"

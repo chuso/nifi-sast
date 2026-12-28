@@ -1,0 +1,183 @@
+{
+  "flowContents": {
+    "identifier": "9ea9b087-0ba6-3f4d-bd20-a04cdc6af4eb",
+    "instanceIdentifier": "be3c59fa-01a2-1000-a8cc-16ad97599704",
+    "name": "ENC-02 web-socket-server",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [
+      {
+        "identifier": "151f8fc5-1e75-3ba4-a725-a492443723f1",
+        "instanceIdentifier": "be3c5a04-01a2-1000-d495-ceb88e49bc5a",
+        "name": "Live orders server",
+        "comments": "",
+        "type": "org.apache.nifi.websocket.jetty.JettyWebSocketServer",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-websocket-services-jetty-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Idle Timeout": "0 sec",
+          "SSL Context Service": null,
+          "Basic Authentication Enabled": "false",
+          "Basic Authentication Path Spec": "/*",
+          "Users Properties File": null,
+          "Port": "9998",
+          "Login Service": "hash",
+          "Basic Authentication Roles": "**",
+          "Input Buffer Size": "4 kb",
+          "Max Binary Message Size": "64 kb",
+          "Client Authentication": "no",
+          "Max Text Message Size": "64 kb"
+        },
+        "propertyDescriptors": {
+          "Idle Timeout": {
+            "name": "Idle Timeout",
+            "displayName": "Idle Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "SSL Context Service": {
+            "name": "SSL Context Service",
+            "displayName": "SSL Context Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Basic Authentication Enabled": {
+            "name": "Basic Authentication Enabled",
+            "displayName": "Basic Authentication Enabled",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Basic Authentication Path Spec": {
+            "name": "Basic Authentication Path Spec",
+            "displayName": "Basic Authentication Path Spec",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Users Properties File": {
+            "name": "Users Properties File",
+            "displayName": "Users Properties File",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "SINGLE",
+              "resourceTypes": [
+                "FILE"
+              ]
+            }
+          },
+          "Port": {
+            "name": "Port",
+            "displayName": "Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "listenPortDefinition": {
+              "transportProtocol": "TCP",
+              "applicationProtocols": [
+                "ws"
+              ]
+            }
+          },
+          "Login Service": {
+            "name": "Login Service",
+            "displayName": "Login Service",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Basic Authentication Roles": {
+            "name": "Basic Authentication Roles",
+            "displayName": "Basic Authentication Roles",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Input Buffer Size": {
+            "name": "Input Buffer Size",
+            "displayName": "Input Buffer Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Binary Message Size": {
+            "name": "Max Binary Message Size",
+            "displayName": "Max Binary Message Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Client Authentication": {
+            "name": "Client Authentication",
+            "displayName": "Client Authentication",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Text Message Size": {
+            "name": "Max Text Message Size",
+            "displayName": "Max Text Message Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "controllerServiceApis": [
+          {
+            "type": "org.apache.nifi.websocket.WebSocketService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-websocket-services-api-nar",
+              "version": "2.8.0"
+            }
+          },
+          {
+            "type": "org.apache.nifi.websocket.WebSocketServerService",
+            "bundle": {
+              "group": "org.apache.nifi",
+              "artifact": "nifi-websocket-services-api-nar",
+              "version": "2.8.0"
+            }
+          }
+        ],
+        "scheduledState": "DISABLED",
+        "bulletinLevel": "WARN",
+        "componentType": "CONTROLLER_SERVICE",
+        "groupIdentifier": "9ea9b087-0ba6-3f4d-bd20-a04cdc6af4eb"
+      }
+    ],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

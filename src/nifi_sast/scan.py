@@ -12,7 +12,7 @@ from nifi_sast.errors import NifiSastError
 from nifi_sast.findings import Finding, Severity
 from nifi_sast.knowledge import Knowledge, load_knowledge
 from nifi_sast.model import build_flow
-from nifi_sast.rules import RULES, Rule
+from nifi_sast.rules import Rule, create_rules
 from nifi_sast.source import load_flow_file
 
 EXIT_OK = 0
@@ -68,10 +68,11 @@ def scan(
     paths: Iterable[Path],
     config: Config,
     *,
-    rules: Sequence[Rule] = RULES,
+    rules: Sequence[Rule] | None = None,
     knowledge: Knowledge | None = None,
     catalog: Catalog | None = None,
 ) -> ScanReport:
+    rules = create_rules(config) if rules is None else rules
     knowledge = knowledge or load_knowledge()
     catalog = catalog or load_catalog()
     files = discover_flow_files(paths)

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from nifi_sast._data import StrictModel, load_yaml_model
 from nifi_sast.errors import ConfigurationError
@@ -13,6 +14,13 @@ from nifi_sast.findings import Finding, Severity
 from nifi_sast.model import Component
 
 DEFAULT_CONFIG_FILE = Path(".nifi-sast.yml")
+
+
+class TlsVersion(StrEnum):
+    """TLS versions that can be required. The older ones are always reported."""
+
+    TLS_1_2 = "1.2"
+    TLS_1_3 = "1.3"
 
 
 class Silence(StrictModel):
@@ -61,7 +69,14 @@ class Silence(StrictModel):
 
 class Config(StrictModel):
     fail_on: Severity = Field(default=Severity.WARNING, alias="fail-on")
+    min_tls_version: TlsVersion = Field(default=TlsVersion.TLS_1_2, alias="min-tls-version")
     silence: list[Silence] = Field(default_factory=list)
+
+    @field_validator("min_tls_version", mode="before")
+    @classmethod
+    def _accept_unquoted_version(cls, value: Any) -> Any:
+        """YAML reads ``1.3`` without quotes as a number."""
+        return str(value) if isinstance(value, float) else value
 
 
 def load_config(path: Path, *, required: bool = True) -> Config:

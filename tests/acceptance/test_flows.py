@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 import yaml
 
-from nifi_sast.config import Config
+from nifi_sast.config import Config, TlsVersion
 from nifi_sast.findings import Finding
 from nifi_sast.model import Component
 from nifi_sast.report.sarif import render_sarif
@@ -22,10 +22,12 @@ FLOWS = Path(__file__).parents[1] / "flows"
 def _cases() -> list[Any]:
     cases = []
     for expected_file in sorted(FLOWS.glob("*/expected.yml")):
-        expected = yaml.safe_load(expected_file.read_text(encoding="utf-8"))["cases"]
-        for name, findings in expected.items():
+        expected = yaml.safe_load(expected_file.read_text(encoding="utf-8"))
+        ignored = set(expected.get("ignored-rules", ()))
+        for name, findings in expected["cases"].items():
             flow = expected_file.parent / f"{name}.json"
-            cases.append(pytest.param(flow, findings or [], id=f"{flow.parent.name}/{name}"))
+            case_id = f"{flow.parent.name}/{name}"
+            cases.append(pytest.param(flow, findings or [], ignored, id=case_id))
     return cases
 
 
@@ -38,11 +40,14 @@ def _describe(finding: Finding) -> dict[str, str]:
     return description
 
 
-@pytest.mark.parametrize(("flow", "expected"), _cases())
-def test_flow_produces_expected_findings(flow: Path, expected: list[dict[str, str]]) -> None:
+@pytest.mark.parametrize(("flow", "expected", "ignored_rules"), _cases())
+def test_flow_produces_expected_findings(
+    flow: Path, expected: list[dict[str, str]], ignored_rules: set[str]
+) -> None:
     report = scan([flow], Config())
 
-    actual = [_describe(result.finding) for result in report.results]
+    findings = [r.finding for r in report.results if r.finding.rule_id not in ignored_rules]
+    actual = [_describe(finding) for finding in findings]
     assert sorted(actual, key=str) == sorted(expected, key=str)
 
 
@@ -51,6 +56,16 @@ def test_every_flow_has_an_expected_result(directory: Path) -> None:
     expected = yaml.safe_load((directory / "expected.yml").read_text(encoding="utf-8"))["cases"]
 
     assert sorted(expected) == sorted(p.stem for p in directory.glob("*.json"))
+
+
+def test_minimum_tls_version_is_configurable() -> None:
+    config = Config(min_tls_version=TlsVersion.TLS_1_3)
+
+    report = scan(
+        [FLOWS / "ENC-03/control-tls.json", FLOWS / "ENC-03/control-tls-1-2.json"], config
+    )
+
+    assert [result.finding.location.file.stem for result in report.results] == ["control-tls-1-2"]
 
 
 def test_reports_never_show_credentials() -> None:

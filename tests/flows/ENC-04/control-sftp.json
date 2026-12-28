@@ -1,0 +1,324 @@
+{
+  "flowContents": {
+    "identifier": "602bce63-5424-3a25-a09f-a121573124b5",
+    "instanceIdentifier": "be3a242d-01a2-1000-dbc8-370c485c2cf9",
+    "name": "ENC-04 control-sftp",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "01c138b3-f991-3939-a126-0ad049edd844",
+        "instanceIdentifier": "be3a2435-01a2-1000-e95b-8122ef26d8d4",
+        "name": "Send report",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.PutSFTP",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "Remote Owner": null,
+          "Port": "22",
+          "Create Directory": "false",
+          "Conflict Resolution": "NONE",
+          "Ciphers Allowed": null,
+          "Disable Directory Listing": "false",
+          "Temporary Filename": null,
+          "Remote Group": null,
+          "Proxy Configuration Service": null,
+          "Connection Timeout": "30 sec",
+          "Permissions": null,
+          "Dot Rename": "true",
+          "Last Modified Time": null,
+          "Strict Host Key Checking": "false",
+          "Hostname": "files.example.invalid",
+          "Reject Zero-Byte Files": "true",
+          "Remote Path": "/reports",
+          "Host Key File": null,
+          "Use Compression": "false",
+          "Message Authentication Codes Allowed": null,
+          "Send Keep Alive On Timeout": "true",
+          "Data Timeout": "30 sec",
+          "Private Key Path": null,
+          "Username": "nifi",
+          "Batch Size": "500",
+          "Algorithm Negotiation": "DEFAULT",
+          "Key Exchange Algorithms Allowed": null,
+          "Key Algorithms Allowed": null
+        },
+        "propertyDescriptors": {
+          "Remote Owner": {
+            "name": "Remote Owner",
+            "displayName": "Remote Owner",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Port": {
+            "name": "Port",
+            "displayName": "Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Create Directory": {
+            "name": "Create Directory",
+            "displayName": "Create Directory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Conflict Resolution": {
+            "name": "Conflict Resolution",
+            "displayName": "Conflict Resolution",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Ciphers Allowed": {
+            "name": "Ciphers Allowed",
+            "displayName": "Ciphers Allowed",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Disable Directory Listing": {
+            "name": "Disable Directory Listing",
+            "displayName": "Disable Directory Listing",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Temporary Filename": {
+            "name": "Temporary Filename",
+            "displayName": "Temporary Filename",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Remote Group": {
+            "name": "Remote Group",
+            "displayName": "Remote Group",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Private Key Passphrase": {
+            "name": "Private Key Passphrase",
+            "displayName": "Private Key Passphrase",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          },
+          "Proxy Configuration Service": {
+            "name": "Proxy Configuration Service",
+            "displayName": "Proxy Configuration Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Connection Timeout": {
+            "name": "Connection Timeout",
+            "displayName": "Connection Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Permissions": {
+            "name": "Permissions",
+            "displayName": "Permissions",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Dot Rename": {
+            "name": "Dot Rename",
+            "displayName": "Dot Rename",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Last Modified Time": {
+            "name": "Last Modified Time",
+            "displayName": "Last Modified Time",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Strict Host Key Checking": {
+            "name": "Strict Host Key Checking",
+            "displayName": "Strict Host Key Checking",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Password": {
+            "name": "Password",
+            "displayName": "Password",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          },
+          "Hostname": {
+            "name": "Hostname",
+            "displayName": "Hostname",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Reject Zero-Byte Files": {
+            "name": "Reject Zero-Byte Files",
+            "displayName": "Reject Zero-Byte Files",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Remote Path": {
+            "name": "Remote Path",
+            "displayName": "Remote Path",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Host Key File": {
+            "name": "Host Key File",
+            "displayName": "Host Key File",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "SINGLE",
+              "resourceTypes": [
+                "FILE"
+              ]
+            }
+          },
+          "Use Compression": {
+            "name": "Use Compression",
+            "displayName": "Use Compression",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Message Authentication Codes Allowed": {
+            "name": "Message Authentication Codes Allowed",
+            "displayName": "Message Authentication Codes Allowed",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Send Keep Alive On Timeout": {
+            "name": "Send Keep Alive On Timeout",
+            "displayName": "Send Keep Alive On Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Data Timeout": {
+            "name": "Data Timeout",
+            "displayName": "Data Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Private Key Path": {
+            "name": "Private Key Path",
+            "displayName": "Private Key Path",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false,
+            "resourceDefinition": {
+              "cardinality": "SINGLE",
+              "resourceTypes": [
+                "FILE"
+              ]
+            }
+          },
+          "Username": {
+            "name": "Username",
+            "displayName": "Username",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Batch Size": {
+            "name": "Batch Size",
+            "displayName": "Batch Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Algorithm Negotiation": {
+            "name": "Algorithm Negotiation",
+            "displayName": "Algorithm Negotiation",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Key Exchange Algorithms Allowed": {
+            "name": "Key Exchange Algorithms Allowed",
+            "displayName": "Key Exchange Algorithms Allowed",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Key Algorithms Allowed": {
+            "name": "Key Algorithms Allowed",
+            "displayName": "Key Algorithms Allowed",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "602bce63-5424-3a25-a09f-a121573124b5"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

@@ -1,0 +1,249 @@
+{
+  "flowContents": {
+    "identifier": "4c3f4867-c848-3e5b-9276-54ce758aa180",
+    "instanceIdentifier": "be3a23c9-01a2-1000-1328-ba8320b6e5fb",
+    "name": "ENC-04 get-ftp",
+    "comments": "",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "2a9e9fac-5af0-36e7-8a33-c43ee18a3e7c",
+        "instanceIdentifier": "be3a23d3-01a2-1000-6479-90f7992b1927",
+        "name": "Collect invoices",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "type": "org.apache.nifi.processors.standard.GetFTP",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.8.0"
+        },
+        "properties": {
+          "File Filter Regex": null,
+          "Remote Poll Batch Size": "5000",
+          "Use UTF-8 Encoding": "false",
+          "Polling Interval": "60 sec",
+          "Ignore Dotted Files": "true",
+          "Port": "21",
+          "Hostname": "files.example.invalid",
+          "Remote Path": "/invoices",
+          "Max Selects": "100",
+          "Connection Mode": "Passive",
+          "Proxy Configuration Service": null,
+          "Connection Timeout": "30 sec",
+          "Path Filter Regex": null,
+          "Follow Symbolic Links": "false",
+          "Data Timeout": "30 sec",
+          "Transfer Mode": "Binary",
+          "Username": "nifi",
+          "Internal Buffer Size": "16KB",
+          "Search Recursively": "false",
+          "Use Natural Ordering": "false",
+          "Delete Original": "true"
+        },
+        "propertyDescriptors": {
+          "File Filter Regex": {
+            "name": "File Filter Regex",
+            "displayName": "File Filter Regex",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Remote Poll Batch Size": {
+            "name": "Remote Poll Batch Size",
+            "displayName": "Remote Poll Batch Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Use UTF-8 Encoding": {
+            "name": "Use UTF-8 Encoding",
+            "displayName": "Use UTF-8 Encoding",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Polling Interval": {
+            "name": "Polling Interval",
+            "displayName": "Polling Interval",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Ignore Dotted Files": {
+            "name": "Ignore Dotted Files",
+            "displayName": "Ignore Dotted Files",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Port": {
+            "name": "Port",
+            "displayName": "Port",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Hostname": {
+            "name": "Hostname",
+            "displayName": "Hostname",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Remote Path": {
+            "name": "Remote Path",
+            "displayName": "Remote Path",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Max Selects": {
+            "name": "Max Selects",
+            "displayName": "Max Selects",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Connection Mode": {
+            "name": "Connection Mode",
+            "displayName": "Connection Mode",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Proxy Configuration Service": {
+            "name": "Proxy Configuration Service",
+            "displayName": "Proxy Configuration Service",
+            "identifiesControllerService": true,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Connection Timeout": {
+            "name": "Connection Timeout",
+            "displayName": "Connection Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Path Filter Regex": {
+            "name": "Path Filter Regex",
+            "displayName": "Path Filter Regex",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Follow Symbolic Links": {
+            "name": "Follow Symbolic Links",
+            "displayName": "Follow Symbolic Links",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Data Timeout": {
+            "name": "Data Timeout",
+            "displayName": "Data Timeout",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Transfer Mode": {
+            "name": "Transfer Mode",
+            "displayName": "Transfer Mode",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Username": {
+            "name": "Username",
+            "displayName": "Username",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Internal Buffer Size": {
+            "name": "Internal Buffer Size",
+            "displayName": "Internal Buffer Size",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Search Recursively": {
+            "name": "Search Recursively",
+            "displayName": "Search Recursively",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Use Natural Ordering": {
+            "name": "Use Natural Ordering",
+            "displayName": "Use Natural Ordering",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Delete Original": {
+            "name": "Delete Original",
+            "displayName": "Delete Original",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Password": {
+            "name": "Password",
+            "displayName": "Password",
+            "identifiesControllerService": false,
+            "sensitive": true,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 10,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "4c3f4867-c848-3e5b-9276-54ce758aa180"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [],
+    "labels": [],
+    "funnels": [],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "scheduledState": "ENABLED",
+    "executionEngine": "INHERITED",
+    "maxConcurrentTasks": 1,
+    "statelessFlowTimeout": "1 min",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {},
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}

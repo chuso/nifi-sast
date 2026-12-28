@@ -1,5 +1,9 @@
 # Expected findings for each INJ-01 test flow, keyed by file name without extension.
 # An empty list means the flow must not produce any finding.
+
+# The Processors that receive the data have no SSL Context Service, which is not relevant here.
+ignored-rules: [ENC-02]
+
 cases:
   request-parameter:
     - rule: INJ-01
