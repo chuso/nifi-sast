@@ -30,6 +30,7 @@ def knowledge(**fields: Any) -> Knowledge:
         "non_text_functions": [],
         "sql_properties": {},
         "sql_from_content": {},
+        "command_runners": {},
         "jdbc_url_properties": {},
         "jndi_url_properties": {},
         "jndi_allowed_schemes": [],

@@ -81,6 +81,16 @@ class ExternalDataFlow:
     def arriving_at(self, processor: Component) -> list[Trace]:
         return list(self._arriving[processor.path].values())
 
+    def attributes_in(self, processor: Component, property_name: str) -> dict[str, Trace]:
+        """External attributes in the value of a property, each with the way it got there."""
+        found: dict[str, Trace] = {}
+        traces = self.arriving_at(processor)
+        for use in self._flow.attribute_uses(processor, property_name):
+            trace = next((t for t in traces if carries(use, t.data, self._knowledge)), None)
+            if trace is not None:
+                found.setdefault(", ".join(use.names or use.patterns) or "?", trace)
+        return found
+
     def _propagate(self) -> None:
         pending: deque[tuple[Component, Trace]] = deque()
         for source in self._flow.processors:
