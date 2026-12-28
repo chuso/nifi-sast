@@ -28,6 +28,12 @@ replace the content. The rest are assumed to change nothing.
 they have no statement in their properties. The finding is about the component, because there is no
 property to point at.
 
+**Commands.** `ExecuteStreamCommand` is dangerous with external data in the path of the command or in
+its arguments, even if it does not run a shell: the data can be an option that changes what the
+command does. NiFi separates *Command Arguments* after evaluating the attributes, so the data can also
+add arguments. Only the arguments of the strategy that is selected are checked. The content of the
+FlowFile is not reported: it is the standard input of the command, usually the data to process.
+
 **What makes data safe.** Expression Language functions whose result is a number, a date or a
 boolean, and being only the condition of an `ifElse`. Also `RouteOnAttribute`, if the FlowFiles of
 the relationship can only have fixed values in the attribute: it is compared with `equals` or `in`,
@@ -51,6 +57,9 @@ relationship.
   wanted: whoever can send data to it controls the database.
 - With the *Substitute Variables* strategy, `ReplaceText` replaces `${name}` in the content that
   arrives. That content is not in the flow file, so the attributes it uses are unknown and lost.
+- A command that executes its standard input, such as `bash` without arguments, is not detected by
+  INJ-02. It would be necessary to know which commands do it, and with which arguments. EXEC-01
+  reports every `ExecuteStreamCommand`.
 - `PutDatabaseRecord` can execute SQL stored in a field of a record. This is not detected.
 - Data written by scripts, by the advanced rules of `UpdateAttribute` or by Processors that are not
   in `knowledge.yaml` is lost. Deleting attributes with `UpdateAttribute` is ignored.

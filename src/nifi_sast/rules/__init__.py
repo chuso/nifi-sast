@@ -8,6 +8,7 @@ from nifi_sast.rules.enc03 import OldTlsVersion
 from nifi_sast.rules.enc04 import FtpClient
 from nifi_sast.rules.exec01 import ExecuteCodeComponent
 from nifi_sast.rules.inj01 import ExternalDataInSql
+from nifi_sast.rules.inj02 import ExternalDataInCommand
 from nifi_sast.rules.rem01 import UnsafeConnectionUrl
 from nifi_sast.rules.rem02 import RemoteLibrary
 from nifi_sast.rules.secr01 import UnprotectedCredential
@@ -25,6 +26,7 @@ def create_rules(config: Config) -> tuple[Rule, ...]:
         OldTlsVersion(config.min_tls_version),
         FtpClient(),
         ExternalDataInSql(),
+        ExternalDataInCommand(),
     )
 
 

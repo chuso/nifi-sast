@@ -220,6 +220,16 @@ sql_from_content:
   org.apache.nifi.processors.standard.ExecuteSQLRecord: SQL Query
   org.apache.nifi.processors.standard.PutSQL: SQL Statement
 
+# Processors that run commands, and the properties with the command and its arguments (INJ-02).
+# ExecuteProcess is not one of them: it has no incoming connections and cannot use attributes.
+command_runners:
+  org.apache.nifi.processors.standard.ExecuteStreamCommand:
+    path_property: Command Path
+    strategy_property: Command Arguments Strategy
+    argument_properties:
+      Command Arguments Property: Command Arguments
+      Dynamic Property Arguments: command\.argument\.[0-9]+
+
 # Components that connect to a database, and the properties with its URL (REM-01). How to update
 # this list and the following ones: ADR 0015.
 jdbc_url_properties:

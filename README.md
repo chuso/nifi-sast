@@ -25,6 +25,7 @@ reports the line of the affected property so that review tools show it next to t
 | ENC-03 | *SSL Context Service* set to a TLS version older than the minimum (TLS 1.2 by default) | warning | CWE-327 |
 | ENC-04 | FTP client Processor, such as `GetFTP` | warning | CWE-319 |
 | INJ-01 | External data in an SQL statement | error | CWE-89 |
+| INJ-02 | External data in the path or the arguments of a command | error | CWE-78 |
 
 ## Usage
 

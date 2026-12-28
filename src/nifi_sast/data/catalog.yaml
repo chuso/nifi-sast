@@ -99,3 +99,15 @@ rules:
     remediation: >-
       Use a parametrized statement: write ? instead of the value, and pass it in the attributes
       sql.args.N.type and sql.args.N.value. If the value is a number, toNumber() is enough.
+  - id: INJ-02
+    name: external-data-in-command
+    title: "External data in a command"
+    severity: error
+    cwe: 78
+    description: >-
+      Data received from another system becomes part of the path or the arguments of a command.
+      Whoever sends it can add options that change what the command does or, if it runs a shell,
+      execute other commands.
+    remediation: >-
+      Do not build commands with external data. If it is necessary, only allow known values: compare
+      it with equals() or in() in a RouteOnAttribute before the command.

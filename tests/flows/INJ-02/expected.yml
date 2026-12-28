@@ -1,0 +1,30 @@
+# Expected findings for each INJ-02 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+
+# Every flow has a Processor that receives data without an SSL Context Service, and another one that
+# can run arbitrary code. Neither is relevant here.
+ignored-rules: [ENC-02, EXEC-01]
+
+cases:
+  command-arguments:
+    - rule: INJ-02
+      component: Create report
+      property: Command Arguments
+  argument-in-dynamic-property:
+    - rule: INJ-02
+      component: Create report
+      property: command.argument.2
+  command-path:
+    - rule: INJ-02
+      component: Run job
+      property: Command Path
+  shell-command:
+    - rule: INJ-02
+      component: Notify warehouse
+      property: Command Arguments
+  # Known false negative: the rule does not know which commands execute their standard input.
+  missed-standard-input: []
+  control-standard-input: []
+  control-number: []
+  control-allowed-values: []
+  control-unused-arguments: []

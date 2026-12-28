@@ -72,6 +72,19 @@ class ContentWriter(StrictModel):
     """The first one that applies is used."""
 
 
+class CommandRunner(StrictModel):
+    """A Processor that runs a command of the operating system."""
+
+    path_property: str
+
+    strategy_property: str
+    """Property that decides where the arguments are."""
+
+    argument_properties: Mapping[str, str]
+    """For each value of that property, a regular expression for the names of the properties with
+    arguments."""
+
+
 class TlsServer(StrictModel):
     """A component that accepts connections and can encrypt them."""
 
@@ -123,6 +136,8 @@ class Knowledge(StrictModel):
 
     sql_from_content: Mapping[str, str]
     """Processors that execute the content as SQL if the given property is not set."""
+
+    command_runners: Mapping[str, CommandRunner]
 
     jdbc_url_properties: Mapping[str, Sequence[str]]
     """Components and their properties with the URL of a database."""
