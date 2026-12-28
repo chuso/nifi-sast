@@ -34,6 +34,12 @@ command does. NiFi separates *Command Arguments* after evaluating the attributes
 add arguments. Only the arguments of the strategy that is selected are checked. The content of the
 FlowFile is not reported: it is the standard input of the command, usually the data to process.
 
+**URLs.** External data is only reported if it can change the server of the URL, or its port. After
+the server, in the path or the query, it is very common and has less impact: the request still goes
+to the same server. The server ends at the first `/`, `?` or `#` after it. Until then the data can
+change it, as in `https://host${path}`, where `path` can be `.other.com`. An attribute that is not
+external and a parameter without a known value are assumed not to contain the end of the server.
+
 **What makes data safe.** Expression Language functions whose result is a number, a date or a
 boolean, and being only the condition of an `ifElse`. Also `RouteOnAttribute`, if the FlowFiles of
 the relationship can only have fixed values in the attribute: it is compared with `equals` or `in`,
@@ -60,6 +66,13 @@ relationship.
 - A command that executes its standard input, such as `bash` without arguments, is not detected by
   INJ-02. It would be necessary to know which commands do it, and with which arguments. EXEC-01
   reports every `ExecuteStreamCommand`.
+- Data in the path of a URL is not reported, although `../` can lead to another resource of the same
+  server.
+- `#{base_url}${path}` is reported if the value of the parameter is not known, even if it ends with
+  a slash.
+- A number is not reported in any rule, but it can be the port of a URL, or a whole IP address.
+- INJ-04 only checks `InvokeHTTP`. Other clients can also take the server from an attribute, such as
+  `FetchSFTP`, `PutEmail` or `PutSQS`.
 - `PutDatabaseRecord` can execute SQL stored in a field of a record. This is not detected.
 - Data written by scripts, by the advanced rules of `UpdateAttribute` or by Processors that are not
   in `knowledge.yaml` is lost. Deleting attributes with `UpdateAttribute` is ignored.

@@ -408,16 +408,17 @@ def test_trace_has_the_steps_where_the_data_changes() -> None:
     ]
 
 
-def test_external_attributes_in_a_property() -> None:
+def test_external_attributes_in_a_value() -> None:
     end = processor("End", {"Query": "${http.id} ${other} ${allMatchingAttributes('h.*')}"})
     root = group("Root", [LISTEN, end], connections=[connection("Listen", "End", "success")])
     flow = build_flow(flow_file(root))
     external_data = ExternalDataFlow(flow, KNOWLEDGE)
+    end_processor = flow.processors[-1]
 
-    found = external_data.attributes_in(flow.processors[-1], "Query")
+    found = external_data.attributes_in(end_processor, flow.expressions(end_processor, "Query"))
 
     assert {name: trace.data for name, trace in found.items()} == {"http.id": HTTP, "h.*": HTTP}
-    assert external_data.attributes_in(flow.processors[-1], "Not set") == {}
+    assert external_data.attributes_in(end_processor, parse("${other}")) == {}
 
 
 class TestCarries:

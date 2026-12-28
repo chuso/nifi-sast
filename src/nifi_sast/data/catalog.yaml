@@ -111,3 +111,15 @@ rules:
     remediation: >-
       Do not build commands with external data. If it is necessary, only allow known values: compare
       it with equals() or in() in a RouteOnAttribute before the command.
+  - id: INJ-04
+    name: external-data-in-server
+    title: "External data in the server of a URL"
+    severity: warning
+    cwe: 918
+    description: >-
+      Data received from another system can change the server that NiFi connects to. Whoever sends it
+      can reach internal services, or receive the data and the credentials of the request.
+    remediation: >-
+      Write the server in the URL or in a parameter, followed by a slash. If it depends on the data,
+      only allow known values: compare it with equals() or in() in a RouteOnAttribute before the
+      request.

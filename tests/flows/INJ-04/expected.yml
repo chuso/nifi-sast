@@ -1,0 +1,24 @@
+# Expected findings for each INJ-04 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+
+# The Processors that receive the data have no SSL Context Service, which is not relevant here.
+ignored-rules: [ENC-02]
+
+cases:
+  whole-url:
+    - rule: INJ-04
+      component: Notify customer
+      property: HTTP URL
+  subdomain:
+    - rule: INJ-04
+      component: Check stock
+      property: HTTP URL
+  path-without-slash:
+    - rule: INJ-04
+      component: Download document
+      property: HTTP URL
+  control-path: []
+  control-query: []
+  control-server-in-parameter: []
+  control-fixed-server: []
+  control-allowed-values: []

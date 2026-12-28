@@ -26,6 +26,7 @@ reports the line of the affected property so that review tools show it next to t
 | ENC-04 | FTP client Processor, such as `GetFTP` | warning | CWE-319 |
 | INJ-01 | External data in an SQL statement | error | CWE-89 |
 | INJ-02 | External data in the path or the arguments of a command | error | CWE-78 |
+| INJ-04 | External data that can change the server of a URL in a client Processor | warning | CWE-918 |
 
 ## Usage
 

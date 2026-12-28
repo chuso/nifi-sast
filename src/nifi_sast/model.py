@@ -190,11 +190,14 @@ class Flow:
         """Attributes that the Expression Language of a property uses."""
         return attribute_uses(self.expressions(component, property_name))
 
-    def expressions(self, component: Component, property_name: str) -> Text:
+    def expressions(
+        self, component: Component, property_name: str, *, unknown_parameter: str = ""
+    ) -> Text:
         """Value of a property with its Expression Language parsed.
 
         As in NiFi, expressions in the value of a parameter are evaluated, and a parameter inside an
-        expression is only text. Parameters without a known value do not hide the attributes.
+        expression is only text. Parameters without a known value do not hide the attributes: they
+        are replaced with ``unknown_parameter``.
         """
         text: list[str] = []
         for fragment, is_expression in split_expressions(
@@ -207,7 +210,8 @@ class Flow:
                 text.append(literal)
                 if reference is not None:
                     parameter = self._lookup(component.group.parameter_context, reference)
-                    text.append((parameter and parameter.value) or "")
+                    value = parameter.value if parameter is not None else None
+                    text.append(unknown_parameter if value is None else value)
         return parse("".join(text))
 
     def controller_service(self, component: Component, property_name: str) -> Component | None:

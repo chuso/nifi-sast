@@ -1,6 +1,6 @@
 # Knowledge about NiFi component types used by the rules.
 
-# Client Processors and the properties that hold the URL they connect to (ENC-01).
+# Client Processors and the properties that hold the URL they connect to (ENC-01, INJ-04).
 client_url_properties:
   org.apache.nifi.processors.standard.InvokeHTTP:
     - HTTP URL
