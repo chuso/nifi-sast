@@ -17,6 +17,7 @@ reports the line of the affected property so that review tools show it next to t
 | Rule | Detects | Severity | CWE |
 |---|---|---|---|
 | EXEC-01 | Processor or Controller Service that requires the *execute code* permission | note | CWE-749 |
+| EXEC-02 | Command or script that downloads code with `curl` or `wget` and executes it | error | CWE-494 |
 | SECR-01 | Credential in a property or parameter that is not sensitive | error | CWE-798 |
 | REM-01 | H2 database URL, or JNDI URL with a scheme that NiFi does not allow by default | warning | CWE-94 |
 | REM-02 | Library, such as a database driver, loaded from a remote URL | error | CWE-829 |

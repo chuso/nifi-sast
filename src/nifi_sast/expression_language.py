@@ -31,6 +31,10 @@ class Text:
         literals = [part for part in self.parts if isinstance(part, str)]
         return "".join(literals) if len(literals) == len(self.parts) else None
 
+    def fill(self, value: str) -> str:
+        """The text, with ``value`` in the place of each expression."""
+        return "".join(part if isinstance(part, str) else value for part in self.parts)
+
 
 @dataclass(frozen=True)
 class Attribute:

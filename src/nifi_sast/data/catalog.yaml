@@ -12,6 +12,17 @@ rules:
     remediation: >-
       Replace it with a specific Processor if there is one for the task. If its use is justified,
       review its configuration and silence the finding explicitly.
+  - id: EXEC-02
+    name: downloaded-code
+    title: "Command that downloads code and executes it"
+    severity: error
+    cwe: 494
+    description: >-
+      The code is executed without checking its integrity. Whoever controls the URL, or the network,
+      controls what runs in the NiFi server. It is also how an attacker installs malware.
+    remediation: >-
+      Install the code with the NiFi server instead of downloading it. If the download is necessary,
+      check the file with a known hash before executing it, and silence the finding.
   - id: SECR-01
     name: unprotected-credential
     title: "Credential in a property or parameter that is not sensitive"
