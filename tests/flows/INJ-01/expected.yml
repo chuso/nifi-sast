@@ -1,0 +1,34 @@
+# Expected findings for each INJ-01 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+cases:
+  request-parameter:
+    - rule: INJ-01
+      component: Find order
+      property: SQL Query
+  json-field:
+    - rule: INJ-01
+      component: Find orders
+      property: SQL Query
+  nested-branches:
+    - rule: INJ-01
+      component: Find rates
+      property: SQL Query
+  query-in-parameter:
+    - rule: INJ-01
+      component: Save visit
+      property: SQL Statement
+  pre-query:
+    - rule: INJ-01
+      component: List orders
+      property: SQL Pre-Query
+  # Known false positive: the value is validated, but the rule does not judge regular expressions.
+  validated-with-if-else:
+    - rule: INJ-01
+      component: Find order
+      property: SQL Query
+  control-sql-parameters: []
+  control-number: []
+  control-overwritten: []
+  control-condition-only: []
+  control-not-connected: []
+  control-database-value: []

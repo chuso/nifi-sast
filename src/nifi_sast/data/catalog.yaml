@@ -34,3 +34,14 @@ rules:
     remediation: >-
       Use an https:// URL. If the server uses a certificate signed by a private authority,
       configure an SSL Context Service that trusts it.
+  - id: INJ-01
+    name: external-data-in-sql
+    title: "External data in an SQL statement"
+    severity: error
+    cwe: 89
+    description: >-
+      Data received from another system becomes part of the text of an SQL statement. Whoever sends
+      it can change the statement to read, modify or delete information in the database.
+    remediation: >-
+      Use a parametrized statement: write ? instead of the value, and pass it in the attributes
+      sql.args.N.type and sql.args.N.value. If the value is a number, toNumber() is enough.

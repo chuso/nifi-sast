@@ -86,6 +86,11 @@ class Component:
     group: ProcessGroup
     path: JsonPath
 
+    @property
+    def dynamic_properties(self) -> list[str]:
+        """Names of the properties added by the author of the flow."""
+        return [name for name in self.properties if self.descriptor(name).dynamic]
+
     def descriptor(self, property_name: str) -> PropertyDescriptor:
         return self.descriptors.get(property_name, PropertyDescriptor())
 

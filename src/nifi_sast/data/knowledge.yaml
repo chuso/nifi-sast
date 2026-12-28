@@ -30,3 +30,115 @@ execute_code_components:
   - org.apache.nifi.record.script.ScriptedReader
   - org.apache.nifi.record.script.ScriptedRecordSetWriter
   - org.apache.nifi.record.sink.script.ScriptedRecordSink
+
+# Processors that receive data from other systems, and the attributes in which they store it, as
+# regular expressions that match the whole name. Attributes that the sender cannot choose, such as
+# the port or the size, are left out. Processors that read files or call other systems are not
+# sources: their origin is usually known (ADR 0014).
+external_sources:
+  org.apache.nifi.processors.standard.HandleHttpRequest:
+    attributes:
+      - http\.query\..*
+      - http\.param\..*
+      - http\.headers\..*
+      - http\.cookie\..*
+      - http\.multipart\.(name|filename|content\.type)
+      - http\.request\.ur[il]
+      - http\.servlet\.path
+      - mime\.type
+  org.apache.nifi.processors.standard.ListenHTTP:
+    attributes:
+      - http\.headers\.multipart\..*
+      - http\.multipart\.(name|filename|content\.type)
+      - restlistener\.request\.uri
+      - filename
+    name_pattern_property: HTTP Headers for Attributes
+  org.apache.nifi.processors.standard.ListenTCP: {}
+  org.apache.nifi.processors.standard.ListenUDP: {}
+  org.apache.nifi.kafka.processors.ConsumeKafka:
+    attributes:
+      - kafka\.key
+    name_pattern_property: Header Name Pattern
+    name_prefix_property: Header Name Prefix
+  # Each property of the message is an attribute, whatever its name.
+  org.apache.nifi.jms.processors.ConsumeJMS:
+    attributes:
+      - .*
+  # consume.amqp is the default value of Header Key Prefix.
+  org.apache.nifi.amqp.processors.ConsumeAMQP:
+    attributes:
+      - amqp\$(appId|contentEncoding|contentType|headers|correlationId|replyTo|messageId|type|userId|routingKey)
+      - consume\.amqp\..*
+  org.apache.nifi.processors.mqtt.ConsumeMQTT:
+    attributes:
+      - mqtt\.topic
+
+# Processors that write data from the content to attributes named after their dynamic properties.
+attribute_extractors:
+  org.apache.nifi.processors.standard.EvaluateJsonPath:
+    relationship: matched
+    requires:
+      Destination: flowfile-attribute
+  org.apache.nifi.processors.standard.ExtractText:
+    relationship: matched
+
+# Processors that write their dynamic properties as attributes, by relationship.
+attribute_writers:
+  org.apache.nifi.processors.attributes.UpdateAttribute: [success]
+
+# Relationships whose FlowFiles have new content, such as the result of a query or a response.
+new_content:
+  org.apache.nifi.processors.standard.ExecuteSQL: [success]
+  org.apache.nifi.processors.standard.ExecuteSQLRecord: [success]
+  org.apache.nifi.processors.standard.InvokeHTTP: [Response]
+
+# Expression Language functions whose result cannot contain text from their subject or arguments:
+# it is a number, a date or a boolean.
+non_text_functions:
+  # Booleans
+  - isNull
+  - notNull
+  - isEmpty
+  - not
+  - isJson
+  - find
+  - matches
+  - equals
+  - equalsIgnoreCase
+  - gt
+  - lt
+  - ge
+  - le
+  - and
+  - or
+  - in
+  - startsWith
+  - endsWith
+  - contains
+  # Numbers and dates
+  - length
+  - toNumber
+  - toDecimal
+  - toMicros
+  - toNanos
+  - count
+  - indexOf
+  - lastIndexOf
+  - mod
+  - plus
+  - minus
+  - multiply
+  - divide
+  - math
+  - toDate
+  - toInstant
+
+# SQL statements that can use the attributes of the FlowFile (INJ-01).
+sql_properties:
+  org.apache.nifi.processors.standard.ExecuteSQL: &execute_sql
+    - SQL Pre-Query
+    - SQL Query
+    - SQL Post-Query
+  org.apache.nifi.processors.standard.ExecuteSQLRecord: *execute_sql
+  org.apache.nifi.processors.standard.PutSQL:
+    - SQL Statement

@@ -46,6 +46,14 @@ class TestCatalog:
         assert rule.description
         assert rule.remediation
 
+    def test_packaged_catalog_describes_inj01(self) -> None:
+        rule = load_catalog().get("INJ-01")
+
+        assert rule.severity is Severity.ERROR
+        assert rule.cwe == 89
+        assert rule.description
+        assert rule.remediation
+
     def test_unknown_rule_is_an_error(self) -> None:
         with pytest.raises(KeyError, match="NOPE-01"):
             load_catalog().get("NOPE-01")

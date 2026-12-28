@@ -10,9 +10,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-import re2
-
-from nifi_sast._regex import compile_regex
+from nifi_sast._regex import matches_name
 
 MAX_DEPTH = 100
 """Expressions nested deeper are treated as invalid, so that a file cannot exhaust the stack."""
@@ -88,7 +86,7 @@ class AttributeUse:
         if not self.names and not self.patterns:
             return True
         return attribute in self.names or any(
-            _matches(pattern, attribute) for pattern in self.patterns
+            matches_name(pattern, attribute) for pattern in self.patterns
         )
 
 
@@ -359,10 +357,3 @@ def _use_of_several(call: FunctionCall, steps: tuple[Step, ...]) -> AttributeUse
         known = ()
     by_name = call.name in ATTRIBUTES_BY_NAME
     return AttributeUse(known if by_name else (), () if by_name else known, (Step(call), *steps))
-
-
-def _matches(pattern: str, attribute: str) -> bool:
-    try:
-        return compile_regex(pattern).fullmatch(attribute) is not None
-    except re2.error:
-        return True  # Java accepts expressions that RE2 does not.

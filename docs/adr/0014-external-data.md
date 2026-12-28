@@ -1,0 +1,44 @@
+# 14. External data is followed one piece at a time
+
+## Context
+
+Injection rules report data from another system that becomes part of a statement, a command, a path
+or a URL. The data usually arrives in the content of the FlowFile, moves to an attribute, is copied
+to others and is used several Processors later. Which Processors receive, extract, copy or
+overwrite it is knowledge about components (ADR 0003).
+
+## Decision
+
+**What is followed.** There are three kinds of external data: the content, an attribute, and the
+attributes whose name matches a pattern, such as `http.headers.*`. Each piece is followed on its
+own through the graph (ADR 0012), with the steps where it was received or written. The steps are
+shown with the finding.
+
+**Sources.** Processors that receive data directly from other systems: HTTP, TCP and UDP servers,
+and consumers of Kafka, JMS, AMQP and MQTT. Those that read files or call other systems, such as
+`GetFile` or `InvokeHTTP`, are not sources: their origin is usually known, and they would add noise.
+
+**Processors in between.** `EvaluateJsonPath` and `ExtractText` move data from the content to
+attributes, and `UpdateAttribute` copies or overwrites them. Queries and HTTP requests replace the
+content. The rest are assumed to change nothing.
+
+**What makes data safe.** Only Expression Language functions whose result is a number, a date or a
+boolean, and being only the condition of an `ifElse`. Replacements and validations with regular
+expressions are not judged: a wrong one gives a false sense of security.
+
+**Branches.** An attribute is external if it is so in any of the ways to arrive at a Processor.
+Conditions are not evaluated.
+
+## Consequences
+
+- Validated data is reported, as in `${id:matches('[0-9]+'):ifElse(${id}, '0')}` or after a
+  `RouteOnAttribute`. It is a known false positive, and can be silenced.
+- A statement built in the content, for example with `ReplaceText`, and then executed by `PutSQL`
+  is not detected yet.
+- Data written by scripts, by the advanced rules of `UpdateAttribute` or by Processors that are not
+  in `knowledge.yaml` is lost. Deleting attributes with `UpdateAttribute` is ignored.
+- `ListenHTTP` also accepts packaged FlowFiles, whose sender can choose any attribute. This is not
+  taken into account, because every attribute would be external.
+- Data is not followed outside the flow, for example when it is stored in a database and read again.
+- The analysis ends in flows with loops, and combinations of branches do not multiply the work:
+  for each pattern, only the names overwritten in every way to arrive are kept.

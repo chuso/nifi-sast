@@ -18,6 +18,12 @@ def knowledge(**fields: Any) -> Knowledge:
         "client_url_properties": {},
         "execute_code_components": [],
         "http_header_processors": [],
+        "external_sources": {},
+        "attribute_extractors": {},
+        "attribute_writers": {},
+        "new_content": {},
+        "non_text_functions": [],
+        "sql_properties": {},
     }
     return Knowledge(**(empty | fields))
 
