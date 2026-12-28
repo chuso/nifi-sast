@@ -9,6 +9,7 @@ from typing import Any
 
 from nifi_sast.expression_language import (
     AttributeUse,
+    Text,
     attribute_uses,
     parse,
     split_expressions,
@@ -186,7 +187,11 @@ class Flow:
         return ResolvedValue("".join(text) if known else None, tuple(parameters))
 
     def attribute_uses(self, component: Component, property_name: str) -> list[AttributeUse]:
-        """Attributes that the Expression Language of a property uses.
+        """Attributes that the Expression Language of a property uses."""
+        return attribute_uses(self.expressions(component, property_name))
+
+    def expressions(self, component: Component, property_name: str) -> Text:
+        """Value of a property with its Expression Language parsed.
 
         As in NiFi, expressions in the value of a parameter are evaluated, and a parameter inside an
         expression is only text. Parameters without a known value do not hide the attributes.
@@ -203,7 +208,7 @@ class Flow:
                 if reference is not None:
                     parameter = self._lookup(component.group.parameter_context, reference)
                     text.append((parameter and parameter.value) or "")
-        return attribute_uses(parse("".join(text)))
+        return parse("".join(text))
 
     def controller_service(self, component: Component, property_name: str) -> Component | None:
         """The Controller Service a property refers to, or ``None`` if it is not in the flow.

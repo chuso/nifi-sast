@@ -27,6 +27,14 @@ KNOWLEDGE = knowledge(
         "Extract": {"relationship": "matched", "requires": {"Destination": "attribute"}}
     },
     attribute_writers={"Update": ["success"]},
+    attribute_routers={
+        "Route": {
+            "strategy_property": "Strategy",
+            "strategies": {"Name": "property", "All": "all", "Any": "any"},
+            "matched": "matched",
+            "unmatched": "unmatched",
+        }
+    },
     content_writers={
         "Replace": {
             "relationship": "success",
@@ -167,6 +175,70 @@ class TestWriters:
 
     def test_other_relationships_do_not_write(self) -> None:
         assert self.update("failure", id="${http.id}") == {Content(), HTTP}
+
+
+class TestRouters:
+    def route(self, strategy: str, *relationships: str, **conditions: str) -> set[str]:
+        """The attributes, among ``http.a`` and ``http.b``, that are external after a route."""
+        router = dynamic("Route", "Route", {"Strategy": strategy, **conditions}, "Strategy")
+        data = arriving(
+            [LISTEN, router],
+            connection("Listen", "Route", "success"),
+            connection("Route", "End", *relationships),
+        )
+        (pattern,) = (d for d in data if isinstance(d, AttributesMatching))
+        return {name for name in ("a", "b") if pattern.includes(f"http.{name}")}
+
+    A = "${http.a:equals('1')}"
+    A_OR_OTHER = "${http.a:in('2', '3')}"
+    B = "${http.b:equals('1')}"
+
+    def test_each_relationship_has_its_own_condition(self) -> None:
+        assert self.route("Name", "one", one=self.A, two=self.B) == {"b"}
+        assert self.route("Name", "two", one=self.A, two=self.B) == {"a"}
+
+    def test_every_relationship_of_a_connection_has_to_check_it(self) -> None:
+        assert self.route("Name", "one", "two", one=self.A, two=self.A_OR_OTHER) == {"b"}
+        assert self.route("Name", "one", "two", one=self.A, two=self.B) == {"a", "b"}
+        assert self.route("Name", "one", "unmatched", one=self.A) == {"a", "b"}
+
+    def test_all_conditions_are_true(self) -> None:
+        assert self.route("All", "matched", one=self.A, two=self.B) == set()
+
+    def test_any_condition_is_true(self) -> None:
+        assert self.route("Any", "matched", one=self.A, two=self.A_OR_OTHER) == {"b"}
+        assert self.route("Any", "matched", one=self.A, two=self.B) == {"a", "b"}
+
+    @pytest.mark.parametrize("strategy", ["Name", "All", "Any"])
+    def test_unmatched_checks_nothing(self, strategy: str) -> None:
+        assert self.route(strategy, "unmatched", one=self.A) == {"a", "b"}
+
+    def test_property_called_like_the_unmatched_relationship(self) -> None:
+        # NiFi also sends there what does not match, so the condition may be false.
+        assert self.route("Name", "unmatched", unmatched=self.A) == {"a", "b"}
+
+    @pytest.mark.parametrize("strategy", ["All", "Any"])
+    def test_router_without_conditions(self, strategy: str) -> None:
+        assert self.route(strategy, "matched") == {"a", "b"}
+
+    def test_unknown_strategy(self) -> None:
+        assert self.route("#{unknown}", "matched", one=self.A) == {"a", "b"}
+
+    def test_copies_made_before_the_check_are_still_external(self) -> None:
+        data = arriving(
+            [
+                LISTEN,
+                dynamic("Copy", "Update", {"original": "${http.a}", "copy": "${http.a}"}),
+                dynamic(
+                    "Route", "Route", {"Strategy": "Name", "ok": "${copy:equals('1')}"}, "Strategy"
+                ),
+            ],
+            connection("Listen", "Copy", "success"),
+            connection("Copy", "Route", "success"),
+            connection("Route", "End", "ok"),
+        )
+
+        assert data == {Content(), HTTP, Attribute("original")}
 
 
 class TestContentWriters:

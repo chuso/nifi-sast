@@ -114,6 +114,18 @@ attribute_extractors:
 attribute_writers:
   org.apache.nifi.processors.attributes.UpdateAttribute: [success]
 
+# Processors that send each FlowFile to a relationship if the conditions in their dynamic properties
+# are true. NiFi writes 'match' in the values, although it shows 'matched'.
+attribute_routers:
+  org.apache.nifi.processors.standard.RouteOnAttribute:
+    strategy_property: Routing Strategy
+    strategies:
+      Route to Property name: property
+      Route to 'match' if all match: all
+      Route to 'match' if any matches: any
+    matched: matched
+    unmatched: unmatched
+
 # Processors that write the value of their properties to the content. The first case whose
 # properties have one of the values in "when" is used.
 content_writers:

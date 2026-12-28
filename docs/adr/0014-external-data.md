@@ -28,17 +28,25 @@ replace the content. The rest are assumed to change nothing.
 they have no statement in their properties. The finding is about the component, because there is no
 property to point at.
 
-**What makes data safe.** Only Expression Language functions whose result is a number, a date or a
-boolean, and being only the condition of an `ifElse`. Replacements and validations with regular
-expressions are not judged: a wrong one gives a false sense of security.
+**What makes data safe.** Expression Language functions whose result is a number, a date or a
+boolean, and being only the condition of an `ifElse`. Also `RouteOnAttribute`, if the FlowFiles of
+the relationship can only have fixed values in the attribute: it is compared with `equals` or `in`,
+and the values are written in the flow or are parameters. It is then as safe as if it had been
+overwritten with one of them. Replacements and other validations, such as regular expressions, are
+not judged: a wrong one gives a false sense of security.
 
 **Branches.** An attribute is external if it is so in any of the ways to arrive at a Processor.
-Conditions are not evaluated.
+Conditions are not evaluated: except for those comparisons, data is assumed to leave by every
+relationship.
 
 ## Consequences
 
-- Validated data is reported, as in `${id:matches('[0-9]+'):ifElse(${id}, '0')}` or after a
-  `RouteOnAttribute`. It is a known false positive, and can be silenced.
+- Data validated in another way is reported, as in `${id:matches('[0-9]+'):ifElse(${id}, '0')}`, or
+  if `RouteOnAttribute` uses `matches`. It is a known false positive, and can be silenced.
+- Only the attribute that is compared becomes safe. A copy made before is still external, and so is
+  the content it came from.
+- The comparison has to be with the whole value as it is: `${sort:toLower():equals('asc')}` and
+  `equalsIgnoreCase` are not taken into account.
 - A flow that receives SQL statements and executes them is reported, even if it is what its author
   wanted: whoever can send data to it controls the database.
 - With the *Substitute Variables* strategy, `ReplaceText` replaces `${name}` in the content that

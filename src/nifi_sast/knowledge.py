@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence, Set
 from functools import cache
+from typing import Literal
 
 from nifi_sast._data import PACKAGE_DATA, StrictModel, load_yaml_model
 
@@ -30,6 +31,21 @@ class AttributeExtractor(StrictModel):
     relationship: str
     requires: Mapping[str, str] = {}
     """Values that other properties must have."""
+
+
+class AttributeRouter(StrictModel):
+    """A Processor that chooses a relationship with conditions, which are its dynamic properties."""
+
+    strategy_property: str
+
+    strategies: Mapping[str, Literal["property", "all", "any"]]
+    """What each value of that property means: a relationship for each condition, with its name, or
+    one for the FlowFiles that meet all of them, or any."""
+
+    matched: str
+    """Relationship for the FlowFiles that meet all the conditions, or any."""
+
+    unmatched: str
 
 
 class ContentWriterCase(StrictModel):
@@ -91,6 +107,8 @@ class Knowledge(StrictModel):
     attribute_writers: Mapping[str, Set[str]]
     """Processors that evaluate their dynamic properties and write them as attributes, and the
     relationships by which FlowFiles leave with them."""
+
+    attribute_routers: Mapping[str, AttributeRouter]
 
     content_writers: Mapping[str, ContentWriter]
 

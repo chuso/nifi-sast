@@ -103,6 +103,19 @@ def attribute_uses(text: Text) -> list[AttributeUse]:
     return list(_uses(text, ()))
 
 
+def attributes_with_fixed_values(condition: Text) -> frozenset[str]:
+    """Attributes that can only have values written in the flow if ``condition`` is true.
+
+    Only comparisons of the whole value with ``equals`` and ``in`` are taken into account, and how
+    ``and`` and ``or`` combine them.
+    """
+    match condition.parts:
+        case (Expression() as expression,):
+            return _fixed_in_expression(expression)
+        case _:
+            return frozenset()
+
+
 def split_expressions(text: str) -> Iterator[tuple[str, bool]]:
     """Split a text into fragments, each with whether NiFi evaluates it as an expression."""
     position = 0
@@ -348,6 +361,38 @@ def _uses_in_expression(expression: Expression, steps: tuple[Step, ...]) -> Iter
 def _uses_in_arguments(call: FunctionCall, steps: tuple[Step, ...]) -> Iterator[AttributeUse]:
     for position, argument in enumerate(call.arguments):
         yield from _uses(argument, (Step(call, position), *steps))
+
+
+def _fixed_in_expression(expression: Expression) -> frozenset[str]:
+    fixed: frozenset[str] = frozenset()
+    for position, call in enumerate(expression.calls):
+        match call:
+            case FunctionCall("equals" | "in", arguments) if position == 0:
+                fixed = _compared_attribute(expression.subject, arguments)
+            case FunctionCall("and", (Text() as other,)):
+                fixed |= attributes_with_fixed_values(other)
+            case FunctionCall("or", (Text() as other,)):
+                fixed &= attributes_with_fixed_values(other)
+            case _:
+                fixed = frozenset()
+    return fixed
+
+
+def _compared_attribute(
+    subject: Attribute | ParameterReference | FunctionCall, values: tuple[Argument, ...]
+) -> frozenset[str]:
+    """The attribute in ``subject``, if it is compared only with values that are fixed."""
+    if not isinstance(subject, Attribute) or subject.name.literal is None:
+        return frozenset()
+    if not all(_is_fixed(value) for value in values):
+        return frozenset()
+    return frozenset({subject.name.literal})
+
+
+def _is_fixed(value: Argument) -> bool:
+    return isinstance(value, ParameterReference) or (
+        isinstance(value, Text) and value.literal is not None
+    )
 
 
 def _use_of_several(call: FunctionCall, steps: tuple[Step, ...]) -> AttributeUse:
