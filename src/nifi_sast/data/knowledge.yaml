@@ -86,8 +86,39 @@ attribute_extractors:
 attribute_writers:
   org.apache.nifi.processors.attributes.UpdateAttribute: [success]
 
-# Relationships whose FlowFiles have new content, such as the result of a query or a response.
+# Processors that write the value of their properties to the content. The first case whose
+# properties have one of the values in "when" is used.
+content_writers:
+  org.apache.nifi.processors.standard.ReplaceText:
+    relationship: success
+    cases:
+      - when:
+          Replacement Strategy: [Always Replace]
+          Line-by-Line Evaluation Mode: [All]
+        properties: [Replacement Value]
+        replaces: true
+      # Expressions that match all the text. The first one is the default value.
+      - when:
+          Replacement Strategy: [Regex Replace]
+          Search Value: ["(?s)(^.*$)", "(?s).*", ".*"]
+          Line-by-Line Evaluation Mode: [All]
+        properties: [Replacement Value]
+        replaces: true
+        content_reference: \$\d
+      - when:
+          Replacement Strategy: [Always Replace, Regex Replace, Literal Replace, Prepend, Append]
+        properties: [Replacement Value]
+      - when:
+          Replacement Strategy: [Surround]
+        properties: [Text to Prepend, Text to Append]
+
+# Relationships whose FlowFiles have new content, such as the result of a query, a response or a
+# file.
 new_content:
+  org.apache.nifi.processors.standard.FetchFile: [success]
+  org.apache.nifi.processors.standard.FetchFTP: [success]
+  org.apache.nifi.processors.standard.FetchSFTP: [success]
+  org.apache.nifi.processors.standard.GenerateTableFetch: [success]
   org.apache.nifi.processors.standard.ExecuteSQL: [success]
   org.apache.nifi.processors.standard.ExecuteSQLRecord: [success]
   org.apache.nifi.processors.standard.InvokeHTTP: [Response]
@@ -142,3 +173,9 @@ sql_properties:
   org.apache.nifi.processors.standard.ExecuteSQLRecord: *execute_sql
   org.apache.nifi.processors.standard.PutSQL:
     - SQL Statement
+
+# Processors that execute the content of the FlowFile as SQL if this property is not set (INJ-01).
+sql_from_content:
+  org.apache.nifi.processors.standard.ExecuteSQL: SQL Query
+  org.apache.nifi.processors.standard.ExecuteSQLRecord: SQL Query
+  org.apache.nifi.processors.standard.PutSQL: SQL Statement

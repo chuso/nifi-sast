@@ -7,10 +7,12 @@ from collections import defaultdict, deque
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
+import re2
+
 from nifi_sast._regex import matches_name
 from nifi_sast.expression_language import AttributeUse
 from nifi_sast.graph import FlowGraph
-from nifi_sast.knowledge import Knowledge
+from nifi_sast.knowledge import ContentWriterCase, Knowledge
 from nifi_sast.model import Component, Flow
 from nifi_sast.source import JsonPath
 
@@ -43,12 +45,12 @@ type ExternalData = Content | Attribute | AttributesMatching
 
 @dataclass(frozen=True)
 class TraceStep:
-    """A Processor that receives external data, or writes it to an attribute."""
+    """A Processor that receives external data, or writes it to an attribute or the content."""
 
     processor: Component
     data: ExternalData
     property_name: str | None = None
-    """Property that writes the attribute, or ``None`` where the data is received."""
+    """Property whose value is written, or ``None`` where the data is received."""
 
 
 @dataclass(frozen=True)
@@ -132,29 +134,60 @@ class ExternalDataFlow:
 
     def _leaving(self, processor: Component, relationship: str, trace: Trace) -> Iterator[Trace]:
         """The external data in the FlowFiles that leave by ``relationship``."""
-        written: Sequence[str] = ()
+        attributes: Sequence[str] = ()
         if relationship in self._knowledge.attribute_writers.get(processor.type, ()):
-            written = processor.dynamic_properties
-        for name in written:
-            uses = self._flow.attribute_uses(processor, name)
-            if any(carries(use, trace.data, self._knowledge) for use in uses):
+            attributes = processor.dynamic_properties
+        content = self._content_writer(processor, relationship)
+
+        for name in attributes:
+            if self._uses(processor, name, trace.data):
                 yield trace.then(TraceStep(processor, Attribute(name), name))
-        match trace.data:
-            case Content():
-                if self._extracts(processor, relationship):
-                    for name in processor.dynamic_properties:
-                        yield trace.then(TraceStep(processor, Attribute(name), name))
-                        # ExtractText adds an attribute for each group, such as ``name.1``.
-                        groups = AttributesMatching(rf"{re.escape(name)}\..*")
-                        yield trace.then(TraceStep(processor, groups, name))
-                if relationship not in self._knowledge.new_content.get(processor.type, ()):
-                    yield trace
-            case Attribute(name):
-                if name not in written:
-                    yield trace
-            case AttributesMatching() as data:
-                overwritten = data.overwritten.union(filter(data.includes, written))
-                yield replace(trace, data=replace(data, overwritten=overwritten))
+        if content is not None:
+            for name in self._written_to_content(processor, content, trace.data):
+                yield trace.then(TraceStep(processor, Content(), name))
+        if isinstance(trace.data, Content) and self._extracts(processor, relationship):
+            for name in processor.dynamic_properties:
+                yield trace.then(TraceStep(processor, Attribute(name), name))
+                # ExtractText adds an attribute for each group, such as ``name.1``.
+                groups = AttributesMatching(rf"{re.escape(name)}\..*")
+                yield trace.then(TraceStep(processor, groups, name))
+
+        new_content = relationship in self._knowledge.new_content.get(processor.type, ())
+        replaced = new_content or (content is not None and content.replaces)
+        kept = _kept(trace.data, attributes, content_replaced=replaced)
+        if kept is not None:
+            yield replace(trace, data=kept)
+
+    def _uses(self, processor: Component, property_name: str, data: ExternalData) -> bool:
+        """Whether an attribute in ``data`` can be part of the value of a property."""
+        uses = self._flow.attribute_uses(processor, property_name)
+        return any(carries(use, data, self._knowledge) for use in uses)
+
+    def _written_to_content(
+        self, processor: Component, writer: ContentWriterCase, data: ExternalData
+    ) -> Iterator[str]:
+        """The properties by which ``data`` can become part of the content."""
+        for name in writer.properties:
+            if isinstance(data, Content):
+                reference = writer.content_reference
+                found = reference and re2.search(reference, self._text(processor, name))
+            else:
+                found = self._uses(processor, name, data)
+            if found:
+                yield name
+
+    def _content_writer(self, processor: Component, relationship: str) -> ContentWriterCase | None:
+        writer = self._knowledge.content_writers.get(processor.type)
+        if writer is None or relationship != writer.relationship:
+            return None
+        return next(
+            (
+                case
+                for case in writer.cases
+                if all(self._text(processor, name) in values for name, values in case.when.items())
+            ),
+            None,
+        )
 
     def _extracts(self, processor: Component, relationship: str) -> bool:
         extractor = self._knowledge.attribute_extractors.get(processor.type)
@@ -170,6 +203,20 @@ class ExternalDataFlow:
         """Value of a property, or an empty text if it is not set or not known."""
         value = self._flow.resolve(processor, property_name) if property_name else None
         return (value and value.text) or ""
+
+
+def _kept(
+    data: ExternalData, overwritten: Sequence[str], *, content_replaced: bool
+) -> ExternalData | None:
+    """What is left of ``data`` after some attributes, or the content, are overwritten."""
+    match data:
+        case Content():
+            return None if content_replaced else data
+        case Attribute(name):
+            return None if name in overwritten else data
+        case AttributesMatching():
+            names = data.overwritten.union(filter(data.includes, overwritten))
+            return replace(data, overwritten=names)
 
 
 def carries(use: AttributeUse, data: ExternalData, knowledge: Knowledge) -> bool:

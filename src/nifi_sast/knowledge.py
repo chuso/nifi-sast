@@ -32,6 +32,30 @@ class AttributeExtractor(StrictModel):
     """Values that other properties must have."""
 
 
+class ContentWriterCase(StrictModel):
+    """What a Processor writes to the content when its properties have certain values."""
+
+    when: Mapping[str, Set[str]]
+    """Properties that decide it, with the values for which this case applies."""
+
+    properties: Sequence[str]
+    """Properties whose value is written."""
+
+    replaces: bool = False
+    """Whether nothing is left of the content that arrived."""
+
+    content_reference: str | None = None
+    """Regular expression for the text that stands for that content in those properties."""
+
+
+class ContentWriter(StrictModel):
+    """A Processor that writes the value of its properties to the content."""
+
+    relationship: str
+    cases: Sequence[ContentWriterCase]
+    """The first one that applies is used."""
+
+
 class Knowledge(StrictModel):
     client_url_properties: Mapping[str, list[str]]
     """Fully qualified type of each client Processor and the properties that hold a URL."""
@@ -51,6 +75,8 @@ class Knowledge(StrictModel):
     """Processors that evaluate their dynamic properties and write them as attributes, and the
     relationships by which FlowFiles leave with them."""
 
+    content_writers: Mapping[str, ContentWriter]
+
     new_content: Mapping[str, Set[str]]
     """Relationships by which FlowFiles leave with content that is not the one that arrived."""
 
@@ -59,6 +85,9 @@ class Knowledge(StrictModel):
 
     sql_properties: Mapping[str, Sequence[str]]
     """Processors and their properties with SQL statements that can use attributes."""
+
+    sql_from_content: Mapping[str, str]
+    """Processors that execute the content as SQL if the given property is not set."""
 
 
 @cache

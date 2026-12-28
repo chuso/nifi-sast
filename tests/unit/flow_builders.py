@@ -21,9 +21,11 @@ def knowledge(**fields: Any) -> Knowledge:
         "external_sources": {},
         "attribute_extractors": {},
         "attribute_writers": {},
+        "content_writers": {},
         "new_content": {},
         "non_text_functions": [],
         "sql_properties": {},
+        "sql_from_content": {},
     }
     return Knowledge(**(empty | fields))
 

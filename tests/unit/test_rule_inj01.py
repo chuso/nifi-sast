@@ -52,3 +52,18 @@ def test_related_locations_include_the_parameter_with_the_statement() -> None:
         "External data received by HandleHttpRequest 'Receive request'",
         "Value of parameter 'insert_visit'",
     ]
+
+
+def test_statement_in_the_content() -> None:
+    finding = finding_in("query-in-content")
+
+    assert finding.property_name is None
+    assert finding.message == (
+        "ExecuteSQLRecord 'Find stock' executes the content of the FlowFile, "
+        "which contains external data"
+    )
+    assert [related.description for related in finding.related_locations] == [
+        "External data received by ConsumeKafka 'Consume sales'",
+        "Attribute 'sku' written by EvaluateJsonPath 'Read product'",
+        "Content written by ReplaceText 'Build query'",
+    ]
