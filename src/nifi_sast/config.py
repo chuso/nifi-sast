@@ -69,6 +69,7 @@ class Silence(StrictModel):
 
 class Config(StrictModel):
     fail_on: Severity = Field(default=Severity.WARNING, alias="fail-on")
+    min_severity: Severity = Field(default=Severity.NOTE, alias="min-severity")
     min_tls_version: TlsVersion = Field(default=TlsVersion.TLS_1_2, alias="min-tls-version")
     silence: list[Silence] = Field(default_factory=list)
 

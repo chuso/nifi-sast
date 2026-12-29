@@ -50,10 +50,15 @@ directories, and a file that is not a NiFi flow is an error.
 | `-f`, `--format text\|sarif` | Report format (default `text`) |
 | `-o`, `--output FILE` | Write the report to a file instead of stdout |
 | `--fail-on note\|warning\|error` | Lowest severity that fails the analysis |
+| `--min-severity note\|warning\|error` | Lowest severity that is reported (default `note`) |
 | `--config FILE` | Configuration file (default `.nifi-sast.yml` if it exists) |
 
 `note` findings, such as those of EXEC-01, point to components worth reviewing. They are reported
 but do not fail the analysis unless `--fail-on note` is used.
+
+`--min-severity warning` leaves them out of the text and SARIF reports. Findings left out never fail
+the analysis, and the text report says how many there are. Results missing from a new SARIF report
+are closed as fixed by GitHub code scanning.
 
 ### Exit codes
 
@@ -70,6 +75,9 @@ but do not fail the analysis unless `--fail-on note` is used.
 ```yaml
 # Lowest severity that fails the analysis: note, warning (default) or error.
 fail-on: warning
+
+# Lowest severity that is reported: note (default), warning or error.
+min-severity: note
 
 # Oldest TLS version that ENC-03 accepts: "1.2" (default) or "1.3".
 min-tls-version: "1.2"

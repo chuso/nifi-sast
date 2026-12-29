@@ -34,15 +34,33 @@ class ScanReport:
     """Every rule that was run, whether or not it produced results."""
     results: Sequence[Result]
     fail_on: Severity
+    min_severity: Severity
 
     @property
     def active_results(self) -> list[Result]:
-        return [result for result in self.results if result.silenced_by is None]
+        """The results to report, which are also the ones that can fail the analysis."""
+        return [result for result in self._not_silenced if not self._is_hidden(result)]
+
+    @property
+    def hidden_results(self) -> list[Result]:
+        """Results that are not silenced, but are below the minimum severity."""
+        return [result for result in self._not_silenced if self._is_hidden(result)]
+
+    @property
+    def silenced_results(self) -> list[Result]:
+        return [result for result in self.results if result.silenced_by is not None]
 
     @property
     def exit_code(self) -> int:
         failing = any(self.fail_on <= result.rule.severity for result in self.active_results)
         return EXIT_FINDINGS if failing else EXIT_OK
+
+    @property
+    def _not_silenced(self) -> list[Result]:
+        return [result for result in self.results if result.silenced_by is None]
+
+    def _is_hidden(self, result: Result) -> bool:
+        return result.rule.severity < self.min_severity
 
 
 def discover_flow_files(paths: Iterable[Path]) -> list[Path]:
@@ -89,6 +107,7 @@ def scan(
         rules=[catalog.get(rule.rule_id) for rule in rules],
         results=results,
         fail_on=config.fail_on,
+        min_severity=config.min_severity,
     )
 
 
