@@ -73,7 +73,10 @@ class TestParse:
             (r"'it\'s'", "it's"),
             (r"'a\nb'", "a\nb"),
             (r"'\d+'", r"\d+"),
-            (r"'\\'", r"\\"),
+            (r"'\\'", "\\"),
+            (r"'\\\\'", r"\\"),
+            (r"'\\n'", r"\n"),
+            (r"'a\tb'", "a\tb"),
             ('"it\'s"', "it's"),
         ],
     )
@@ -119,6 +122,17 @@ class TestAttributeUses:
             ("${literal('a')}", []),
             ("'${a}' OR '${b}'", ["a", "b"]),
             ("${count}", ["count"]),
+            (r"${a\}", ["a"]),
+            (r"${a\:trim()}", ["a"]),
+            (r"${a\\b}", [r"a\b"]),
+            (r"${a\nb}", ["a\nb"]),
+            (r"${a\tb}", [r"a\tb"]),
+            (r"${a\.b}", [r"a\.b"]),
+            # Quotes are part of the name if something follows them.
+            ('${"a"b}', ['"a"b']),
+            ('${"a"#:trim()}', ['"a"#']),
+            ('${"a"\\}', ['"a"']),
+            ('${"a b"c}', []),
         ],
     )
     def test_names(self, text: str, expected: list[str]) -> None:
