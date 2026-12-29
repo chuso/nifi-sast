@@ -7,7 +7,7 @@ Expressions are parsed, not evaluated (see ADR 0013). The syntax is the one of t
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 from nifi_sast._regex import matches_name
@@ -204,21 +204,24 @@ class _SyntaxError(Exception):
     pass
 
 
-_NAME = r"[^${}()\[\],:;/*' \t\r\n0-9][^${}()\[\],:;/*' \t\r\n]*"
+_NAME_CHARACTER = r"[^${}()\[\],:;/*' \t\r\n]"
+# Double quotes are valid in a name, so "a"b is a name and not a string.
 _TOKEN = re.compile(
     rf"""
       (?P<skip>      [ \t\r\n]+ | \#[^{{][^\n]*\n )
     | (?P<parameter> \#\{{[^}}]+\}} )
-    | (?P<string>    "(?:[^"\\\n\r\t]|\\.)*" | '(?:[^'\\\n\r\t]|\\.)*' )
+    | (?P<string>    "(?:[^"\\\n\r\t]|\\.)*"(?!{_NAME_CHARACTER}) | '(?:[^'\\\n\r\t]|\\.)*' )
     | (?P<number>    [+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)? )
     | (?P<symbol>    [${{}}():,] )
-    | (?P<name>      {_NAME} )
+    | (?P<name>      (?![0-9]){_NAME_CHARACTER}+ )
     """,
     re.VERBOSE | re.DOTALL,
 )
-_ESCAPE = re.compile(r"\\(.)", re.DOTALL)
-# NiFi keeps both characters of the other sequences, including the double backslash.
-_ESCAPED = {'"': '"', "'": "'", "r": "\r", "n": "\n", "t": "\t"}
+_ESCAPE = re.compile(r"\\(.?)", re.DOTALL)
+# NiFi replaces escape sequences twice: when it reads a string, and later in all strings and names.
+# Both times it keeps the two characters of any other sequence.
+_ESCAPED_IN_STRING = {'"': '"', "'": "'", "r": "\r", "n": "\n", "t": "\t"}
+_ESCAPED_IN_TEXT = {"r": "\r", "n": "\n", "\\": "\\", "": ""}
 
 
 class _Parser:
@@ -276,7 +279,7 @@ class _Parser:
         name = self._name()
         if self._kind == "symbol" and self._value == "(":
             return self._call(name)
-        return Attribute(Text((name,)))
+        return Attribute(Text((_unescape_text(name),)))
 
     def _name(self) -> str:
         if self._kind != "name":
@@ -314,8 +317,10 @@ class _Parser:
 
     def _string(self) -> Text:
         """Quoted text. NiFi evaluates the expressions it contains."""
-        content = _ESCAPE.sub(lambda found: _ESCAPED.get(found[1], found[0]), self._advance()[1:-1])
-        return _parse_text(content, self._depth)
+        text = _parse_text(_unescape(self._advance()[1:-1], _ESCAPED_IN_STRING), self._depth)
+        return Text(
+            tuple(_unescape_text(part) if isinstance(part, str) else part for part in text.parts)
+        )
 
 
 def _tokenize(source: str) -> Iterator[tuple[str, str]]:
@@ -327,6 +332,15 @@ def _tokenize(source: str) -> Iterator[tuple[str, str]]:
         position = found.end()
         if found.lastgroup is not None and found.lastgroup != "skip":
             yield found.lastgroup, found.group()
+
+
+def _unescape(text: str, characters: Mapping[str, str]) -> str:
+    return _ESCAPE.sub(lambda found: characters.get(found[1], found[0]), text)
+
+
+def _unescape_text(text: str) -> str:
+    """Text as NiFi uses it. It drops a backslash at the end that does not escape anything."""
+    return _unescape(text, _ESCAPED_IN_TEXT)
 
 
 def _unquote(reference: str) -> str:

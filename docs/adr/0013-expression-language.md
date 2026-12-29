@@ -17,8 +17,8 @@ but in Java code, such as how expressions are found in a text and how `$$` escap
 
 - A recursive descent parser written by hand: each rule of the grammar is a method. A parser
   library would only replace those methods, which are few. How expressions are found in a text, the
-  `$$` escapes and the expressions inside quoted text are not in the grammar, and would have to be
-  written by hand anyway.
+  `$$` escapes, the backslashes in names and the expressions inside quoted text are not in the
+  grammar, and would have to be written by hand anyway.
 - The result is, for each attribute, the functions its value goes through, in order, and whether
   it is the value they are applied to or one of their arguments. `replaceAll` cleans the first but
   not the second.
@@ -38,6 +38,6 @@ but in Java code, such as how expressions are found in a text and how `$$` escap
 - The flow file does not say whether a property supports Expression Language. The rules have to
   know it.
 - The result was compared with the parser of NiFi 2.8.0. In the 848 valid expressions of its tests
-  and documentation, both find the same attributes. In 16 525 more, generated at random, there are
-  22 differences, all in names with a backslash or a quote out of place. The comparison should be
-  repeated if the grammar changes.
+  and documentation, and in 33 255 more generated at random, both find the same attributes. Many of
+  the random ones have characters out of place, such as `${id\}`, which NiFi reads as `id`. The
+  comparison should be repeated if the grammar changes.
