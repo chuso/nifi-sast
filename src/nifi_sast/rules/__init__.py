@@ -7,6 +7,7 @@ from nifi_sast.rules.enc02 import ServerWithoutTls
 from nifi_sast.rules.enc03 import OldTlsVersion
 from nifi_sast.rules.enc04 import FtpClient
 from nifi_sast.rules.exec01 import ExecuteCodeComponent
+from nifi_sast.rules.exec02 import DownloadedCode
 from nifi_sast.rules.inj01 import ExternalDataInSql
 from nifi_sast.rules.inj02 import ExternalDataInCommand
 from nifi_sast.rules.inj03 import ExternalDataInPath
@@ -20,6 +21,7 @@ def create_rules(config: Config) -> tuple[Rule, ...]:
     """Every rule, with the options that the user has configured."""
     return (
         ExecuteCodeComponent(),
+        DownloadedCode(),
         UnprotectedCredential(),
         UnsafeConnectionUrl(),
         RemoteLibrary(),

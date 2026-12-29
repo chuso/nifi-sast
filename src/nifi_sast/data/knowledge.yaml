@@ -59,6 +59,28 @@ execute_code_components:
   - org.apache.nifi.record.script.ScriptedRecordSetWriter
   - org.apache.nifi.record.sink.script.ScriptedRecordSink
 
+# Components that run commands or scripts, and regular expressions for the names of the properties
+# that contain them (EXEC-02).
+code_properties:
+  # Processors
+  org.apache.nifi.processors.standard.ExecuteProcess: [Command Arguments]
+  org.apache.nifi.processors.standard.ExecuteStreamCommand:
+    - Command Arguments
+    - command\.argument\.[0-9]+
+  org.apache.nifi.processors.groovyx.ExecuteGroovyScript: &script [Script Body]
+  org.apache.nifi.processors.script.ExecuteScript: *script
+  org.apache.nifi.processors.script.InvokeScriptedProcessor: *script
+  org.apache.nifi.processors.script.ScriptedFilterRecord: *script
+  org.apache.nifi.processors.script.ScriptedPartitionRecord: *script
+  org.apache.nifi.processors.script.ScriptedTransformRecord: *script
+  org.apache.nifi.processors.script.ScriptedValidateRecord: *script
+  # Controller Services
+  org.apache.nifi.lookup.script.ScriptedLookupService: *script
+  org.apache.nifi.lookup.script.SimpleScriptedLookupService: *script
+  org.apache.nifi.record.script.ScriptedReader: *script
+  org.apache.nifi.record.script.ScriptedRecordSetWriter: *script
+  org.apache.nifi.record.sink.script.ScriptedRecordSink: *script
+
 # Processors that receive data from other systems, and the attributes in which they store it, as
 # regular expressions that match the whole name. Attributes that the sender cannot choose, such as
 # the port or the size, are left out. Processors that read files or call other systems are not

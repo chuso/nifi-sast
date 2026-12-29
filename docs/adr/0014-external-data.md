@@ -75,6 +75,10 @@ relationship.
 - A command that executes its standard input, such as `bash` without arguments, is not detected by
   INJ-02. It would be necessary to know which commands do it, and with which arguments. EXEC-01
   reports every `ExecuteStreamCommand`.
+- Scripts, as in `ExecuteScript`, can read attributes and content, and use them in a command, a query
+  or `eval`. This is not detected: it would be necessary to analyze the code in each language.
+  EXEC-01 reports these Processors. *Script Body* does not support Expression Language, so external
+  data cannot change the script itself.
 - INJ-03 does not check Processors that write files in other systems, such as `PutSFTP` or
   `PutHDFS`, or *Move Destination Directory* of `FetchFile`.
 - `UnpackContent` writes the path of each file of a ZIP to the attribute `path`. It is not followed,

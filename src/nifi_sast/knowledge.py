@@ -112,6 +112,9 @@ class Knowledge(StrictModel):
     execute_code_components: Set[str]
     """Fully qualified types that require the *execute code* permission (see ADR 0007)."""
 
+    code_properties: Mapping[str, Sequence[str]]
+    """Components and their properties with a command or a script, as regular expressions."""
+
     external_sources: Mapping[str, ExternalSource]
     """Processors that receive data from other systems (see ADR 0014)."""
 

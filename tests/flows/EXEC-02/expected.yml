@@ -1,0 +1,54 @@
+# Expected findings for each EXEC-02 test flow, keyed by file name without extension.
+# An empty list means the flow must not produce any finding.
+
+# Every flow has a component that can run arbitrary code, which is not relevant here.
+ignored-rules: [EXEC-01]
+
+cases:
+  pipe-to-shell:
+    - rule: EXEC-02
+      component: Install agent
+      property: Command Arguments
+  saved-and-executed:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  execute-permission:
+    - rule: EXEC-02
+      component: Create report
+      property: command.argument.2
+  command-substitution:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  process-substitution:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  url-in-parameter:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  saved-in-variable:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  run-directly:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  script-body:
+    - rule: EXEC-02
+      component: Prepare server
+      property: Script Body
+  # Known false positive: the rule does not judge whether the verification is correct.
+  verified-with-hash:
+    - rule: EXEC-02
+      component: Create report
+      property: Command Arguments
+  # Known false negative: downloads made with the language of the script are not recognized.
+  missed-script-download: []
+  control-download-only: []
+  control-download-and-parse: []
+  control-other-script: []
+  control-local-script: []
