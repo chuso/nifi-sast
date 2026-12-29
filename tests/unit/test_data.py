@@ -50,7 +50,7 @@ class TestCatalog:
         rule = load_catalog().get("REM-01")
 
         assert rule.severity is Severity.WARNING
-        assert rule.cwe == 94
+        assert rule.cwe == 829
         assert rule.description
         assert rule.remediation
 

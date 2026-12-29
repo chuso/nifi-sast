@@ -38,7 +38,7 @@ rules:
     name: unsafe-connection-url
     title: "H2 database URL, or JNDI URL with a scheme that is not allowed by default"
     severity: warning
-    cwe: 94
+    cwe: 829
     description: >-
       The URL of an H2 database can run code when the connection opens. A JNDI URL with a scheme
       such as LDAP or RMI can make NiFi deserialize data from a remote server. NiFi rejects both by
