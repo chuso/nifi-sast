@@ -107,7 +107,37 @@ class TestSilenceProperties:
         assert len(scan([flow], Config(silence=[silence])).active_results) == active
 
 
+class TestMinimumSeverity:
+    def test_findings_below_it_are_hidden_but_kept(self) -> None:
+        config = Config(min_severity=Severity.WARNING)
+        report = scan([EXEC01 / "execute-stream-command.json"], config)
+
+        assert report.active_results == []
+        assert report.hidden_results == list(report.results)
+        assert len(report.results) == 1
+
+    def test_findings_at_that_severity_are_shown(self) -> None:
+        config = Config(min_severity=Severity.WARNING)
+        report = scan([ENC01 / "http-url-literal.json"], config)
+
+        assert len(report.active_results) == 1
+        assert report.hidden_results == []
+
+    def test_silenced_findings_are_not_counted_as_hidden(self) -> None:
+        silence = Silence(
+            rule="ENC-01", component=NOTIFY_LOGISTICS, property_name="HTTP URL", reason="Accepted"
+        )
+        config = Config(min_severity=Severity.ERROR, silence=[silence])
+
+        assert scan([ENC01 / "http-url-literal.json"], config).hidden_results == []
+
+
 class TestExitCode:
+    def test_zero_when_findings_are_hidden(self) -> None:
+        config = Config(min_severity=Severity.ERROR, fail_on=Severity.WARNING)
+
+        assert scan([ENC01 / "http-url-literal.json"], config).exit_code == 0
+
     def test_zero_without_findings(self) -> None:
         assert scan([ENC01 / "control-https-url-literal.json"], Config()).exit_code == 0
 

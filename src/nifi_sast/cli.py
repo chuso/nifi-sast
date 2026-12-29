@@ -51,6 +51,12 @@ def main(  # noqa: PLR0913, PLR0917 - Typer maps one parameter to each option
             help="Lowest severity that makes the exit code 1. Overrides the configuration file."
         ),
     ] = None,
+    min_severity: Annotated[
+        Severity | None,
+        typer.Option(
+            help="Lowest severity that is reported. Overrides the configuration file.",
+        ),
+    ] = None,
     config_file: Annotated[
         Path | None,
         typer.Option(
@@ -67,8 +73,10 @@ def main(  # noqa: PLR0913, PLR0917 - Typer maps one parameter to each option
             config = load_config(DEFAULT_CONFIG_FILE, required=False)
         else:
             config = load_config(config_file)
-        if fail_on is not None:
-            config = config.model_copy(update={"fail_on": fail_on})
+        overrides = {"fail_on": fail_on, "min_severity": min_severity}
+        config = config.model_copy(
+            update={name: value for name, value in overrides.items() if value is not None}
+        )
         report = scan(paths, config)
     except NifiSastError as error:
         typer.echo(f"error: {error}", err=True)

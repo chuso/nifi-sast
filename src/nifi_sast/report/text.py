@@ -44,8 +44,12 @@ def _identity(finding: Finding) -> list[str]:
 
 def _summary(report: ScanReport) -> str:
     active = len(report.active_results)
-    silenced = len(report.results) - active
     files = len(report.files)
     findings = f"{active} finding{'' if active == 1 else 's'}" if active else "No findings"
-    suffix = f" ({silenced} silenced)" if silenced else ""
+    left_out = []
+    if silenced := len(report.silenced_results):
+        left_out.append(f"{silenced} silenced")
+    if hidden := len(report.hidden_results):
+        left_out.append(f"{hidden} below {report.min_severity} not shown")
+    suffix = f" ({', '.join(left_out)})" if left_out else ""
     return f"{findings} in {files} file{'' if files == 1 else 's'}{suffix}."

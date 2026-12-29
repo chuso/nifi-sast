@@ -37,6 +37,55 @@ def test_fail_on_overrides_the_threshold() -> None:
     assert result.exit_code == 0
 
 
+def test_min_severity_hides_findings_and_says_how_many() -> None:
+    flow = ROOT / "tests" / "flows" / "EXEC-01" / "execute-stream-command.json"
+
+    result = runner.invoke(app, ["--min-severity", "warning", str(flow)])
+
+    assert result.exit_code == 0
+    assert result.stdout == "No findings in 1 file (1 below warning not shown).\n"
+
+
+def test_min_severity_applies_to_sarif() -> None:
+    flow = ROOT / "tests" / "flows" / "EXEC-01" / "execute-stream-command.json"
+
+    result = runner.invoke(app, ["--format", "sarif", "--min-severity", "warning", str(flow)])
+
+    assert json.loads(result.stdout)["runs"][0]["results"] == []
+
+
+def test_min_severity_overrides_the_configuration_file(tmp_path: Path) -> None:
+    config = tmp_path / "config.yml"
+    config.write_text("min-severity: error\n", encoding="utf-8")
+    arguments = ["--config", str(config), str(ENC01 / "http-url-literal.json")]
+
+    assert "1 below error not shown" in runner.invoke(app, arguments).stdout
+    assert (
+        "1 finding in 1 file." in runner.invoke(app, ["--min-severity", "note", *arguments]).stdout
+    )
+
+
+def test_summary_with_silenced_and_hidden_findings(tmp_path: Path) -> None:
+    config = tmp_path / "config.yml"
+    config.write_text(
+        "min-severity: warning\n"
+        "silence:\n"
+        "  - rule: ENC-01\n"
+        "    component: ae69194f-4d3f-3d76-b681-b4ebffa3fbfd\n"
+        "    property: HTTP URL\n"
+        "    reason: Accepted\n",
+        encoding="utf-8",
+    )
+    flows = [
+        str(ENC01 / "http-url-literal.json"),
+        str(ROOT / "tests" / "flows" / "EXEC-01" / "execute-stream-command.json"),
+    ]
+
+    result = runner.invoke(app, ["--config", str(config), *flows])
+
+    assert "No findings in 2 files (1 silenced, 1 below warning not shown)." in result.stdout
+
+
 def test_writes_sarif_to_a_file(tmp_path: Path) -> None:
     output = tmp_path / "results.sarif"
 
