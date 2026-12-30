@@ -19,7 +19,9 @@ def test_changelog_describes_the_current_version() -> None:
     assert f"\n## [{nifi_sast.__version__}] - " in changelog
 
 
-def test_readme_uses_the_current_version_of_the_image() -> None:
+def test_readme_pins_the_image_to_the_current_version_in_ci() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-    assert set(re.findall(r"ghcr\.io/chuso/nifi-sast:(\S+)", readme)) == {nifi_sast.__version__}
+    ci = readme.split("### GitHub Actions")[1]
+
+    assert re.findall(r"ghcr\.io/chuso/nifi-sast:(\S+)", ci) == [nifi_sast.__version__]
