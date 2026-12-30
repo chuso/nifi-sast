@@ -22,3 +22,4 @@ cases:
   control-server-in-parameter: []
   control-fixed-server: []
   control-allowed-values: []
+  control-url-in-attribute: []

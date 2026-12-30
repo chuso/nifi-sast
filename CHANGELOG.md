@@ -9,6 +9,8 @@ Changes that matter to users of `nifi-sast`. The format is based on
 
 ### Fixed
 
+- INJ-04 no longer reports a URL that is prepared in an attribute, if the external data is after the
+  server, as in `https://example.com/${id}`.
 - ENC-01 no longer reports `http://` URLs of the machine itself, such as `http://localhost:8080`.
 - Flows exported from NiFi versions before 2.7 are analysed correctly. NiFi has renamed properties
   such as `putsql-sql-statement`, now `SQL Statement`, and the old names were not recognised, which

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict, deque
-from collections.abc import Iterator, Sequence, Set
+from collections.abc import Callable, Iterator, Sequence, Set
 from dataclasses import dataclass, replace
 
 import re2
@@ -20,6 +20,7 @@ from nifi_sast.graph import FlowGraph
 from nifi_sast.knowledge import ContentWriterCase, Knowledge
 from nifi_sast.model import Component, Flow
 from nifi_sast.source import JsonPath
+from nifi_sast.urls import UNKNOWN, up_to_server
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,8 @@ class Attribute:
     """The value of an attribute is external."""
 
     name: str
+    after_server: bool = False
+    """The value is a URL, or the start of one, and only what follows its server is external."""
 
 
 @dataclass(frozen=True)
@@ -88,10 +91,22 @@ class ExternalDataFlow:
 
     def attributes_in(self, processor: Component, value: Text) -> dict[str, Trace]:
         """External attributes in a value of a Processor, each with the way it got there."""
+        return self._attributes_in(processor, value, carries)
+
+    def attributes_in_server(self, processor: Component, url: Text) -> dict[str, Trace]:
+        """External attributes that can change the server of a URL."""
+        return self._attributes_in(processor, up_to_server(url), changes_server)
+
+    def _attributes_in(
+        self,
+        processor: Component,
+        value: Text,
+        matches: Callable[[AttributeUse, ExternalData, Knowledge], bool],
+    ) -> dict[str, Trace]:
         found: dict[str, Trace] = {}
         traces = self.arriving_at(processor)
         for use in attribute_uses(value):
-            trace = next((t for t in traces if carries(use, t.data, self._knowledge)), None)
+            trace = next((t for t in traces if matches(use, t.data, self._knowledge)), None)
             if trace is not None:
                 found.setdefault(", ".join(use.names or use.patterns) or "?", trace)
         return found
@@ -156,7 +171,9 @@ class ExternalDataFlow:
 
         for name in attributes:
             if self._uses(processor, name, trace.data):
-                yield trace.then(TraceStep(processor, Attribute(name), name))
+                in_server = self._changes_server(processor, name, trace.data)
+                attribute = Attribute(name, after_server=not in_server)
+                yield trace.then(TraceStep(processor, attribute, name))
         if content is not None:
             for name in self._written_to_content(processor, content, trace.data):
                 yield trace.then(TraceStep(processor, Content(), name))
@@ -200,6 +217,12 @@ class ExternalDataFlow:
         """Whether an attribute in ``data`` can be part of the value of a property."""
         uses = self._flow.attribute_uses(processor, property_name)
         return any(carries(use, data, self._knowledge) for use in uses)
+
+    def _changes_server(self, processor: Component, property_name: str, data: ExternalData) -> bool:
+        """Whether ``data`` can change the server if the value of a property is used as a URL."""
+        url = self._flow.expressions(processor, property_name, unknown_parameter=UNKNOWN)
+        uses = attribute_uses(up_to_server(url))
+        return any(changes_server(use, data, self._knowledge) for use in uses)
 
     def _written_to_content(
         self, processor: Component, writer: ContentWriterCase, data: ExternalData
@@ -271,3 +294,12 @@ def carries(use: AttributeUse, data: ExternalData, knowledge: Knowledge) -> bool
         case AttributesMatching():
             # Whether two patterns can match the same name is not calculated: they are assumed to.
             return not use.names or any(data.includes(name) for name in use.names)
+
+
+def changes_server(use: AttributeUse, data: ExternalData, knowledge: Knowledge) -> bool:
+    """Whether ``data`` can change the server of a URL because of ``use``, which is before its end.
+
+    A function can take only a part of the attribute, so then all of it is considered external.
+    """
+    after_server = isinstance(data, Attribute) and data.after_server and not use.steps
+    return not after_server and carries(use, data, knowledge)
