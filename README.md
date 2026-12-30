@@ -111,19 +111,22 @@ With [uv](https://docs.astral.sh/uv/):
 uv tool install git+https://github.com/chuso/nifi-sast
 ```
 
-Or build the Docker image, which runs on the files mounted at `/src`:
+Or with Docker. The image runs on the files mounted at `/src`:
 
 ```console
-docker build -t nifi-sast .
-docker run --rm -v "$PWD:/src:ro" nifi-sast flows/
+docker run --rm -v "$PWD:/src:ro" ghcr.io/chuso/nifi-sast:0.1.0 flows/
 ```
+
+The [changelog](CHANGELOG.md) describes each version. A new minor version can report more findings,
+so use a specific version in CI.
 
 ### GitHub Actions
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: astral-sh/setup-uv@v10.4.2
-- run: uvx --from git+https://github.com/chuso/nifi-sast nifi-sast --format sarif -o nifi-sast.sarif flows/
+- run: >
+    docker run --rm -v "$PWD:/src:ro" ghcr.io/chuso/nifi-sast:0.1.0
+    --format sarif flows/ > nifi-sast.sarif
 - uses: github/codeql-action/upload-sarif@v4
   if: always()
   with:
@@ -153,6 +156,14 @@ Each rule is specified by test flows exported from a real NiFi instance and the 
 produce, under [`tests/flows`](tests/flows). Rule test flows use the *Download flow definition*
 format; [`tests/formats`](tests/formats) checks that both formats produce equivalent models. Design decisions are recorded in
 [`docs/adr`](docs/adr).
+
+### Releases
+
+1. In a pull request, set the version with `uv version X.Y.Z`, move the *Unreleased* changes of
+   `CHANGELOG.md` to a section for it, and update the version of the image in this file.
+2. After merging it, push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The [release workflow](.github/workflows/release.yml) publishes the image and the GitHub release.
 
 ## License
 
