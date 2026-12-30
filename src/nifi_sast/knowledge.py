@@ -160,6 +160,9 @@ class Knowledge(StrictModel):
     library_properties: Mapping[str, Sequence[str]]
     """Components and their properties that load Java libraries from paths or URLs."""
 
+    renamed_properties: Mapping[str, Mapping[str, Sequence[str]]]
+    """Components and, for the current name of their properties, the ones they had before."""
+
 
 @cache
 def load_knowledge() -> Knowledge:

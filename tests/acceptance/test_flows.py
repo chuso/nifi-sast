@@ -11,6 +11,7 @@ import yaml
 
 from nifi_sast.config import Config, TlsVersion
 from nifi_sast.findings import Finding
+from nifi_sast.knowledge import load_knowledge
 from nifi_sast.model import Component
 from nifi_sast.report.sarif import render_sarif
 from nifi_sast.report.text import render_text
@@ -49,6 +50,35 @@ def test_flow_produces_expected_findings(
     findings = [r.finding for r in report.results if r.finding.rule_id not in ignored_rules]
     actual = [_describe(finding) for finding in findings]
     assert sorted(actual, key=str) == sorted(expected, key=str)
+
+
+@pytest.mark.parametrize(
+    "flow",
+    [pytest.param(p, id=f"{p.parent.name}/{p.stem}") for p in sorted(FLOWS.glob("*/*.json"))],
+)
+def test_old_property_names_do_not_change_the_findings(flow: Path, tmp_path: Path) -> None:
+    old_flow = tmp_path / flow.name
+    old_flow.write_text(_with_old_property_names(flow.read_text("utf-8")), "utf-8")
+
+    old = [_describe(result.finding) for result in scan([old_flow], Config()).results]
+    current = [_describe(result.finding) for result in scan([flow], Config()).results]
+
+    assert old == current
+
+
+def _with_old_property_names(content: str) -> str:
+    """The flow as a NiFi version in which the properties had their first name would export it."""
+    renamed_properties = load_knowledge().renamed_properties
+
+    def rename(value: dict[str, Any]) -> dict[str, Any]:
+        if "propertyDescriptors" in value:
+            for current_name, (old_name, *_) in renamed_properties.get(value["type"], {}).items():
+                for field in ("properties", "propertyDescriptors"):
+                    if current_name in value[field]:
+                        value[field][old_name] = value[field].pop(current_name)
+        return value
+
+    return json.dumps(json.loads(content, object_hook=rename))
 
 
 @pytest.mark.parametrize("directory", sorted(p.parent for p in FLOWS.glob("*/expected.yml")))

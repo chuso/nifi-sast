@@ -96,3 +96,12 @@ class TestKnowledge:
         assert "org.apache.nifi.processors.standard.ExecuteProcess" in components
         assert "org.apache.nifi.record.script.ScriptedReader" in components
         assert "org.apache.nifi.processors.standard.PutFile" not in components
+
+    def test_packaged_knowledge_only_renames_properties_that_the_rules_use(self) -> None:
+        knowledge = load_knowledge()
+        used = str(knowledge.model_dump(exclude={"renamed_properties"}))
+
+        for type_, names in knowledge.renamed_properties.items():
+            assert type_ in used
+            for current_name in names:
+                assert f"'{current_name}'" in used

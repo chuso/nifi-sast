@@ -294,3 +294,50 @@ library_properties:
     - JMS Client Libraries
     - JNDI / JMS Client Libraries
   org.apache.nifi.jms.processors.PublishJMS: *jms_libraries
+
+# Properties with another name in previous NiFi versions: the current name and the old ones. Only
+# those used above are needed. How to update this list: ADR 0003.
+renamed_properties:
+  org.apache.nifi.cdc.mysql.processors.CaptureChangeMySQL:
+    MySQL Driver Locations: [capture-change-mysql-driver-locations, MySQL Driver Location(s)]
+  org.apache.nifi.dbcp.DBCPConnectionPool: &renamed_driver_locations
+    Database Driver Locations: [database-driver-locations, Database Driver Location(s)]
+  org.apache.nifi.dbcp.HadoopDBCPConnectionPool: *renamed_driver_locations
+  org.apache.nifi.dbcp.HikariCPConnectionPool:
+    Database Connection URL: [hikaricp-connection-url]
+    Database Driver Locations: [hikaricp-driver-locations]
+  org.apache.nifi.graph.TinkerpopClientService:
+    Extension Libraries: [extension]
+  org.apache.nifi.jms.cf.JMSConnectionFactoryProvider:
+    JMS Client Libraries: [cflib]
+  org.apache.nifi.jms.cf.JndiJmsConnectionFactoryProvider:
+    JNDI / JMS Client Libraries: [naming.factory.libraries]
+    JNDI Provider URL: [java.naming.provider.url]
+  org.apache.nifi.jms.processors.ConsumeJMS: &renamed_jms
+    JMS Client Libraries: [cflib]
+    JNDI / JMS Client Libraries: [naming.factory.libraries]
+    JNDI Provider URL: [java.naming.provider.url]
+  org.apache.nifi.jms.processors.PublishJMS: *renamed_jms
+  org.apache.nifi.processors.groovyx.ExecuteGroovyScript:
+    Script Body: [groovyx-script-body]
+  org.apache.nifi.processors.standard.ExecuteSQL: &renamed_sql
+    SQL Pre-Query: [sql-pre-query]
+    SQL Query: [SQL select query]
+    SQL Post-Query: [sql-post-query]
+  org.apache.nifi.processors.standard.ExecuteSQLRecord: *renamed_sql
+  org.apache.nifi.processors.standard.ExecuteStreamCommand:
+    Command Arguments Strategy: [argumentsStrategy]
+  org.apache.nifi.processors.standard.InvokeHTTP:
+    HTTP URL: [Remote URL]
+  org.apache.nifi.processors.standard.ListenFTP: &renamed_ssl_service
+    SSL Context Service: [ssl-context-service]
+  org.apache.nifi.processors.standard.ListenHTTP:
+    HTTP Headers for Attributes: [HTTP Headers to receive as Attributes (Regex)]
+  org.apache.nifi.processors.standard.PutSQL:
+    SQL Statement: [putsql-sql-statement]
+  org.apache.nifi.processors.standard.ReplaceText:
+    Search Value: [Regular Expression]
+  org.apache.nifi.ssl.StandardRestrictedSSLContextService: &renamed_tls_protocol
+    TLS Protocol: [SSL Protocol]
+  org.apache.nifi.ssl.StandardSSLContextService: *renamed_tls_protocol
+  org.apache.nifi.websocket.jetty.JettyWebSocketServer: *renamed_ssl_service

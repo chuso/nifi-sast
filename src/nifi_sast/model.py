@@ -29,6 +29,10 @@ class PortKind(StrEnum):
     OUTPUT = "outputPorts"
 
 
+type RenamedProperties = Mapping[str, Mapping[str, Sequence[str]]]
+"""For each component type, the current name of its renamed properties and the previous ones."""
+
+
 @dataclass(frozen=True)
 class Parameter:
     name: str
@@ -89,10 +93,12 @@ class Component:
     type: str
     kind: ComponentKind
     properties: Mapping[str, str]
-    """Only the properties that have a value (see ADR 0008)."""
+    """Only the properties that have a value (see ADR 0008), by their current name."""
     descriptors: Mapping[str, PropertyDescriptor]
     group: ProcessGroup
     path: JsonPath
+    old_names: Mapping[str, str] = field(default_factory=dict)
+    """Name in the file of the properties that have another one now, by their current name."""
 
     @property
     def dynamic_properties(self) -> list[str]:
@@ -116,7 +122,7 @@ class Component:
         return (*self.path, "type")
 
     def property_path(self, name: str) -> JsonPath:
-        return (*self.path, "properties", name)
+        return (*self.path, "properties", self.old_names.get(name, name))
 
 
 @dataclass(frozen=True)
@@ -307,8 +313,11 @@ def _parse_parameter_references(value: str) -> Iterator[tuple[str, str | None]]:
     yield "".join(literal), None
 
 
-def build_flow(flow_file: FlowFile) -> Flow:
-    root = _build_group(flow_file.data["flowContents"], ("flowContents",), None)
+def build_flow(flow_file: FlowFile, renamed_properties: RenamedProperties | None = None) -> Flow:
+    """Build the model of a flow, with the current name of the properties that were renamed."""
+    root = _build_group(
+        flow_file.data["flowContents"], ("flowContents",), None, renamed_properties or {}
+    )
     groups = list(root.walk())
     contexts = {
         name: _build_context(name, raw)
@@ -360,7 +369,10 @@ class _GroupContents:
 
 
 def _build_group(
-    raw: Mapping[str, Any], path: JsonPath, parent: ProcessGroup | None
+    raw: Mapping[str, Any],
+    path: JsonPath,
+    parent: ProcessGroup | None,
+    renamed_properties: RenamedProperties,
 ) -> _GroupContents:
     group = ProcessGroup(
         identifier=raw.get("identifier", ""),
@@ -373,15 +385,12 @@ def _build_group(
         raw=raw,
         group=group,
         components=[
-            Component(
-                identifier=component.get("identifier", ""),
-                name=component.get("name", ""),
-                type=component.get("type", ""),
-                kind=kind,
-                properties=_set_properties(component),
-                descriptors=_build_descriptors(component),
-                group=group,
-                path=component_path,
+            _build_component(
+                component,
+                kind,
+                group,
+                component_path,
+                renamed_properties.get(component.get("type", ""), {}),
             )
             for kind in ComponentKind
             for component, component_path in _items(raw, path, kind.value)
@@ -402,10 +411,52 @@ def _build_group(
             for funnel, funnel_path in _items(raw, path, "funnels")
         ],
         children=[
-            _build_group(child, child_path, group)
+            _build_group(child, child_path, group, renamed_properties)
             for child, child_path in _items(raw, path, "processGroups")
         ],
     )
+
+
+def _build_component(
+    raw: Mapping[str, Any],
+    kind: ComponentKind,
+    group: ProcessGroup,
+    path: JsonPath,
+    renamed_properties: Mapping[str, Sequence[str]],
+) -> Component:
+    properties = _set_properties(raw)
+    descriptors = _build_descriptors(raw)
+    old_names = _old_names(properties, descriptors, renamed_properties)
+    current_names = {old: current for current, old in old_names.items()}
+    return Component(
+        identifier=raw.get("identifier", ""),
+        name=raw.get("name", ""),
+        type=raw.get("type", ""),
+        kind=kind,
+        properties={current_names.get(name, name): value for name, value in properties.items()},
+        descriptors={current_names.get(name, name): value for name, value in descriptors.items()},
+        group=group,
+        path=path,
+        old_names=old_names,
+    )
+
+
+def _old_names(
+    properties: Mapping[str, str],
+    descriptors: Mapping[str, PropertyDescriptor],
+    renamed_properties: Mapping[str, Sequence[str]],
+) -> dict[str, str]:
+    """The properties that have an old name in the file: their current name and the old one.
+
+    A name chosen by the author of the flow is not an old name, even if it is the same.
+    """
+    return {
+        current_name: old_name
+        for current_name, old_names in renamed_properties.items()
+        if current_name not in properties
+        for old_name in old_names
+        if old_name in properties and not descriptors.get(old_name, PropertyDescriptor()).dynamic
+    }
 
 
 def _build_connections(contents: _GroupContents) -> Iterator[Connection]:

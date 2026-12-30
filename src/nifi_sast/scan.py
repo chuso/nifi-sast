@@ -98,7 +98,7 @@ def scan(
     files = discover_flow_files(paths)
     results: list[Result] = []
     for file in files:
-        flow = build_flow(load_flow_file(file))
+        flow = build_flow(load_flow_file(file), knowledge.renamed_properties)
         for rule in rules:
             for finding in rule.check(flow, knowledge):
                 subject = finding.subject

@@ -9,6 +9,10 @@ Changes that matter to users of `nifi-sast`. The format is based on
 
 ### Fixed
 
+- Flows exported from NiFi versions before 2.8 are analysed correctly. NiFi has renamed properties
+  such as `putsql-sql-statement`, now `SQL Statement`, and the old names were not recognised, which
+  caused missed findings and false positives. Reports show the current name. An entry that
+  silences a finding about one of these properties with its old name has to be updated.
 - Findings in copies of the same versioned Process Group have different fingerprints. After
   dismissing one in GitHub code scanning and removing that copy, the finding of another copy
   inherited the dismissal. Dismissed alerts about components with copies in the same file are
