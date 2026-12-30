@@ -1,4 +1,4 @@
-"""ENC-01: ``http://`` URL in a client Processor."""
+"""ENC-01: ``http://`` URL of another machine in a client Processor."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from nifi_sast.findings import Finding
 from nifi_sast.knowledge import Knowledge
 from nifi_sast.model import Flow
 from nifi_sast.rules.base import Rule
-from nifi_sast.urls import redact
+from nifi_sast.urls import is_loopback, redact
 
 
 class PlaintextHttpUrl(Rule):
@@ -21,7 +21,7 @@ class PlaintextHttpUrl(Rule):
                 if value is None or value.text is None:
                     continue
                 url = value.text.strip()
-                if url.lower().startswith("http://"):
+                if url.lower().startswith("http://") and not is_loopback(url):
                     message = (
                         f"{processor.short_type} '{processor.name}' connects to {redact(url)} "
                         "without encryption"

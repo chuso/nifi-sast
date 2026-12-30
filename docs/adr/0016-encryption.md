@@ -22,6 +22,8 @@ organizations already ask for TLS 1.3.
 
 ## Decision
 
+- **ENC-01** reports `http://` URLs, except those of the machine itself: `localhost`, `127.0.0.0/8`
+  and `[::1]`. Their data does not go through the network.
 - **ENC-02** reports components that accept connections and can use TLS, but have no *SSL Context
   Service*. They are the same as in `RequireServerSSLContextService`, a rule that NiFi can apply to
   the flows of an instance. If TLS depends on another property, as in `ListenSyslog`, which only supports it over
@@ -36,6 +38,9 @@ do not depend on the configuration.
 
 ## Consequences
 
+- ENC-01 reports the URLs of other containers, such as `http://converter:3000` or
+  `http://host.docker.internal:3000`, even if they run on the same machine. The flow does not say
+  where they run, and it can be another one.
 - With `min-tls-version: "1.3"`, the value `TLS` is not reported, although the connection can use
   TLS 1.2. Changing it to `TLSv1.3` would not prevent that in most Processors. The real minimum is
   set in Java or at the other end.

@@ -31,6 +31,11 @@ def test_ignores_https_url() -> None:
     assert check(group("Root", [processor("A", {"HTTP URL": "https://x"})])) == []
 
 
+def test_ignores_url_of_the_same_machine() -> None:
+    root = group("Root", [processor("A", {"HTTP URL": "#{base}/stock"})], parameter_context="C")
+    assert check(root, [context("C", {"base": "http://localhost:8080"})]) == []
+
+
 def test_ignores_processors_that_are_not_known_clients() -> None:
     other = processor("A", {"HTTP URL": "http://x"}, type_="org.example.Other")
     assert check(group("Root", [other])) == []
