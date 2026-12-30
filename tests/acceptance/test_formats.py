@@ -5,8 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from nifi_sast.config import Config
 from nifi_sast.graph import FlowGraph
 from nifi_sast.model import Component, Flow, ParameterContext, build_flow
+from nifi_sast.scan import scan
 from nifi_sast.source import load_flow_file
 
 FORMATS = Path(__file__).parents[1] / "formats"
@@ -57,6 +59,17 @@ def test_values_removed_from_a_git_snapshot_are_unknown() -> None:
     assert url is not None
     assert url.text is None
     assert [parameter.name for parameter in url.parameters] == ["warehouse_base_url"]
+
+
+def test_old_property_name_is_reported_with_the_current_one() -> None:
+    path = FORMATS / "old-property-names.json"
+
+    report = scan([path], Config())
+
+    (finding,) = (r.finding for r in report.results if r.finding.rule_id == "INJ-01")
+    assert finding.property_name == "SQL Statement"
+    line = path.read_text(encoding="utf-8").splitlines()[finding.location.line - 1]
+    assert line.strip().startswith('"putsql-sql-statement": ')
 
 
 def _comparable(flow: Flow) -> dict[str, Any]:
