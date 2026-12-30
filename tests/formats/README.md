@@ -9,6 +9,7 @@ Flows created in NiFi 2.8.0 to test how files are read, not a rule: rule test fl
 | `git-snapshot.json` | The same flow, committed by the GitHub flow registry client with *Parameter Context Values* = Retain |
 | `git-snapshot-values-removed.json` | A smaller flow, committed with *Parameter Context Values* = Remove |
 | `git-snapshot-registered.json` | A flow as the client commits it before its first version, without contents |
+| `versioned-group-copies.json` | *Download flow definition* of a flow that imports the same versioned Process Group twice |
 
 In the Git format keys are sorted, the root Process Group identifier is always
 `flow-contents-group`, also in the connections, and properties without a value are omitted. Some

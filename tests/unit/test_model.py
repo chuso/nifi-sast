@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Any
 
-from nifi_sast.model import ComponentKind, PropertyDescriptor, build_flow
+from nifi_sast.model import ComponentKind, Flow, PropertyDescriptor, build_flow
 from nifi_sast.source import load_flow_file
 from tests.unit.flow_builders import context, flow_file, group, processor
 
@@ -252,3 +253,24 @@ class TestAttributeUses:
 
     def test_unknown_parameters_do_not_hide_the_attributes(self) -> None:
         assert self.names("#{table} ${a} #{missing}", {"table": None}) == [("a",)]
+
+
+class TestIdentifierPath:
+    def path_of(self, flow: Flow, *names: str) -> str:
+        component = next(c for c in flow.components if (*c.container, c.name) == names)
+        return flow.identifier_path(component)
+
+    def test_is_the_identifier_if_no_other_component_has_it(self) -> None:
+        flow = build_flow(flow_file(group("Root", groups=[group("One", [processor("A")])])))
+
+        assert self.path_of(flow, "Root", "One", "A") == "id-A"
+
+    def test_has_the_groups_below_the_root_if_the_identifier_is_repeated(self) -> None:
+        # Each copy of "Shop" has in turn the contents of a versioned group.
+        def shop(name: str) -> dict[str, Any]:
+            return group(name, groups=[group("Errors", [processor("A")])])
+
+        flow = build_flow(flow_file(group("Root", groups=[shop("One"), shop("Two")])))
+
+        assert self.path_of(flow, "Root", "One", "Errors", "A") == "id-One/id-Errors/id-A"
+        assert self.path_of(flow, "Root", "Two", "Errors", "A") == "id-Two/id-Errors/id-A"

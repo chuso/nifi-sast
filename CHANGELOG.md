@@ -7,6 +7,13 @@ Changes that matter to users of `nifi-sast`. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Findings in copies of the same versioned Process Group have different fingerprints. After
+  dismissing one in GitHub code scanning and removing that copy, the finding of another copy
+  inherited the dismissal. Dismissed alerts about components with copies in the same file are
+  shown again; the others are not affected.
+
 ## [0.1.0] - 2026-12-30
 
 First version.

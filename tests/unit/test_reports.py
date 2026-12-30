@@ -16,6 +16,7 @@ ENC01 = ROOT / "tests" / "flows" / "ENC-01"
 SCHEMA = json.loads(
     (ROOT / "tests" / "schemas" / "sarif-schema-2.1.0.json").read_text(encoding="utf-8")
 )
+COPIES = ROOT / "tests" / "formats" / "versioned-group-copies.json"
 NOTIFY_LOGISTICS = "ae69194f-4d3f-3d76-b681-b4ebffa3fbfd"
 
 
@@ -142,6 +143,17 @@ class TestSarif:
         assert len(set(hashes)) == 3
         # A changed value would make GitHub forget the alerts that were dismissed.
         assert hashes[0] == "bef6dc87fb9776f1:1"
+
+    def test_copies_of_a_versioned_group_have_different_fingerprints(self) -> None:
+        results = render_sarif(scan([COPIES], Config()), base=ROOT)["runs"][0]["results"]
+        fingerprints = [result["partialFingerprints"] for result in results]
+
+        query = "f9e92b6c-b2a3-3068-b4cd-fcee736f74b7"
+        assert [f["nifiComponent/v1"] for f in fingerprints] == [
+            f"INJ-01:b07d3c40-6fb0-3bbd-aefd-17f1b248c8d5/{query}:SQL Query",
+            f"INJ-01:febc1606-373a-3195-b558-7d26841106be/{query}:SQL Query",
+        ]
+        assert len({f["primaryLocationLineHash"] for f in fingerprints}) == 2
 
     def test_files_outside_the_base_use_absolute_uris(self, tmp_path: Path) -> None:
         sarif = render_sarif(report_for("http-url-literal"), base=tmp_path)
