@@ -22,3 +22,4 @@ Each topic has a single record, which is updated when the decision changes.
 | [0015](0015-remote-resources.md) | REM rules follow the checks of NiFi |
 | [0016](0016-encryption.md) | ENC rules check what the flow sets, not what is negotiated |
 | [0017](0017-downloaded-code.md) | Downloaded code is detected by the form of the command |
+| [0018](0018-releases.md) | Versions, changelog and releases |
