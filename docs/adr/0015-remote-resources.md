@@ -25,6 +25,12 @@ database drivers: the libraries of a JMS client are also code that runs inside N
 - Properties that read remote data but do not run it, such as the schema of `ValidateXml`, are not
   included.
 
+Both rules use CWE-829, inclusion of functionality from an untrusted control sphere: the flow
+connects to something that can make NiFi run code. The CVE of H2 has CWE-94, code injection, but it
+classifies the vulnerability of NiFi, which did not validate the URL. In the flow, the URL is
+written by its author, and no external data is mixed with code. CWE-829 is less exact when the code
+is in the H2 URL itself.
+
 ## Consequences
 
 - REM-01 was compared with the validation of a NiFi 2.8.0 instance. With 18 URLs, both give the
