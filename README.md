@@ -114,7 +114,7 @@ uv tool install git+https://github.com/chuso/nifi-sast
 Or with Docker. The image runs on the files mounted at `/src`:
 
 ```console
-docker run --rm -v "$PWD:/src:ro" ghcr.io/chuso/nifi-sast:0.1.0 flows/
+docker run --rm -v "$PWD:/src:ro" ghcr.io/chuso/nifi-sast:latest flows/
 ```
 
 The [changelog](CHANGELOG.md) describes each version. A new minor version can report more findings,
