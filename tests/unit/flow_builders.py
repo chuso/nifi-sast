@@ -38,6 +38,7 @@ def knowledge(**fields: Any) -> Knowledge:
         "jndi_url_properties": {},
         "jndi_allowed_schemes": [],
         "library_properties": {},
+        "renamed_properties": {},
     }
     return Knowledge(**(empty | fields))
 

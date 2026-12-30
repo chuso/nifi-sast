@@ -1,11 +1,14 @@
 from pathlib import Path
 from typing import Any
 
-from nifi_sast.model import ComponentKind, Flow, PropertyDescriptor, build_flow
+import pytest
+
+from nifi_sast.model import Component, ComponentKind, Flow, PropertyDescriptor, build_flow
 from nifi_sast.source import load_flow_file
 from tests.unit.flow_builders import context, flow_file, group, processor
 
 FORMATS = Path(__file__).parents[1] / "formats"
+RENAMED_PROPERTIES = {"PutSQL": {"SQL Statement": ["statement", "putsql-sql-statement"]}}
 
 
 class TestStructure:
@@ -274,3 +277,46 @@ class TestIdentifierPath:
 
         assert self.path_of(flow, "Root", "One", "Errors", "A") == "id-One/id-Errors/id-A"
         assert self.path_of(flow, "Root", "Two", "Errors", "A") == "id-Two/id-Errors/id-A"
+
+
+class TestRenamedProperties:
+    """Flows exported from a NiFi version in which a property had another name."""
+
+    def _component(self, raw: dict[str, Any]) -> Component:
+        (component,) = build_flow(flow_file(group("Root", [raw])), RENAMED_PROPERTIES).components
+        return component
+
+    @pytest.mark.parametrize("old_name", ["statement", "putsql-sql-statement"])
+    def test_have_their_current_name(self, old_name: str) -> None:
+        component = self._component(processor("A", {old_name: "SELECT 1"}, "PutSQL"))
+
+        assert component.properties == {"SQL Statement": "SELECT 1"}
+
+    def test_keep_their_descriptor(self) -> None:
+        raw = processor("A", {"statement": "SELECT 1"}, "PutSQL")
+        raw["propertyDescriptors"] = {"statement": {"sensitive": True}}
+
+        assert self._component(raw).descriptor("SQL Statement").sensitive
+
+    def test_are_located_by_the_name_in_the_file(self) -> None:
+        component = self._component(processor("A", {"statement": "SELECT 1"}, "PutSQL"))
+
+        assert component.property_path("SQL Statement")[-2:] == ("properties", "statement")
+
+    def test_current_name_has_preference(self) -> None:
+        properties: dict[str, str | None] = {"statement": "old", "SQL Statement": "current"}
+        component = self._component(processor("A", properties, "PutSQL"))
+
+        assert component.properties["SQL Statement"] == "current"
+        assert component.property_path("SQL Statement")[-1] == "SQL Statement"
+
+    def test_name_chosen_by_the_author_of_the_flow_is_not_changed(self) -> None:
+        raw = processor("A", {"statement": "SELECT 1"}, "PutSQL")
+        raw["propertyDescriptors"] = {"statement": {"dynamic": True}}
+
+        assert self._component(raw).properties == {"statement": "SELECT 1"}
+
+    def test_other_types_are_not_changed(self) -> None:
+        component = self._component(processor("A", {"statement": "SELECT 1"}, "ExecuteSQL"))
+
+        assert component.properties == {"statement": "SELECT 1"}
