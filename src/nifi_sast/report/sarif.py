@@ -8,7 +8,7 @@ from typing import Any
 
 from nifi_sast import __version__
 from nifi_sast.catalog import RuleMetadata
-from nifi_sast.findings import Finding, Location, Severity
+from nifi_sast.findings import Location, Severity
 from nifi_sast.model import Component
 from nifi_sast.report import relative_to_base
 from nifi_sast.scan import Result, ScanReport
@@ -85,7 +85,7 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
                 ],
             }
         ],
-        "partialFingerprints": _fingerprints(finding),
+        "partialFingerprints": _fingerprints(result),
     }
     if finding.related_locations:
         sarif["relatedLocations"] = [
@@ -99,12 +99,13 @@ def _result(result: Result, rule_index: int, base: Path) -> dict[str, Any]:
     return sarif
 
 
-def _fingerprints(finding: Finding) -> dict[str, str]:
+def _fingerprints(result: Result) -> dict[str, str]:
     """Identity of a finding between analyses. It does not depend on lines, which change."""
+    finding = result.finding
     subject = finding.subject
     if isinstance(subject, Component):
         key = "nifiComponent/v1"
-        identity = f"{finding.rule_id}:{subject.identifier}:{finding.property_name or ''}"
+        identity = f"{finding.rule_id}:{result.component_path}:{finding.property_name or ''}"
     else:
         key = "nifiParameter/v1"
         identity = f"{finding.rule_id}:{subject.context}:{subject.name}"

@@ -11,7 +11,7 @@ from nifi_sast.config import Config, Silence
 from nifi_sast.errors import NifiSastError
 from nifi_sast.findings import Finding, Severity
 from nifi_sast.knowledge import Knowledge, load_knowledge
-from nifi_sast.model import build_flow
+from nifi_sast.model import Component, build_flow
 from nifi_sast.rules import Rule, create_rules
 from nifi_sast.source import load_flow_file
 
@@ -24,6 +24,8 @@ EXIT_ERROR = 2
 class Result:
     finding: Finding
     rule: RuleMetadata
+    component_path: str | None = None
+    """What identifies the component in the file, if the finding is about one."""
     silenced_by: Silence | None = None
 
 
@@ -99,8 +101,14 @@ def scan(
         flow = build_flow(load_flow_file(file))
         for rule in rules:
             for finding in rule.check(flow, knowledge):
+                subject = finding.subject
                 results.append(
-                    Result(finding, catalog.get(finding.rule_id), _silence_for(finding, config))
+                    Result(
+                        finding,
+                        catalog.get(finding.rule_id),
+                        flow.identifier_path(subject) if isinstance(subject, Component) else None,
+                        _silence_for(finding, config),
+                    )
                 )
     return ScanReport(
         files=files,

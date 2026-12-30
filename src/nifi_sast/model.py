@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 from typing import Any
 
 from nifi_sast.expression_language import (
@@ -61,6 +63,11 @@ class ProcessGroup:
         """Names of the Process Groups from the root of the flow down to this one."""
         parent_names = self.parent.names if self.parent else ()
         return (*parent_names, self.name)
+
+    @property
+    def identifiers_below_root(self) -> tuple[str, ...]:
+        """Identifiers of the Process Groups from the first one inside the root down to this one."""
+        return (*self.parent.identifiers_below_root, self.identifier) if self.parent else ()
 
 
 @dataclass(frozen=True)
@@ -164,6 +171,20 @@ class Flow:
     @property
     def processors(self) -> list[Component]:
         return [c for c in self.components if c.kind is ComponentKind.PROCESSOR]
+
+    def identifier_path(self, component: Component) -> str:
+        """An identifier of the component that no other one in the file has.
+
+        Copies of a versioned Process Group repeat the identifiers of their contents. Only then
+        are the identifiers of the Process Groups that contain the component added (ADR 0010).
+        """
+        if self._identifier_counts[component.identifier] == 1:
+            return component.identifier
+        return "/".join((*component.group.identifiers_below_root, component.identifier))
+
+    @cached_property
+    def _identifier_counts(self) -> Counter[str]:
+        return Counter(component.identifier for component in self.components)
 
     def resolve(self, component: Component, property_name: str) -> ResolvedValue | None:
         """Value of a property with parameters resolved, or ``None`` if it is not set."""
