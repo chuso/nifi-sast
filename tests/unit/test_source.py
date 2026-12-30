@@ -51,6 +51,28 @@ class TestLoadFlowFile:
 
         assert flow_file.data["flowContents"]["identifier"] == "flow-contents-group"
 
+    def test_flow_registered_without_a_version_is_empty(self) -> None:
+        flow_file = load_flow_file(FORMATS / "git-snapshot-registered.json")
+
+        assert flow_file.data["flowContents"] == {}
+
+    @pytest.mark.parametrize(
+        "content",
+        [
+            '{"flow": {"versionCount": 0}, "snapshotMetadata": {}}',
+            '{"flow": {"versionCount": 0}, "flowContents": null}',
+            '{"flow": {"versionCount": 1}}',
+            '{"flow": {"name": "x"}}',
+            '{"flow": "x"}',
+        ],
+    )
+    def test_rejects_versions_without_contents(self, tmp_path: Path, content: str) -> None:
+        path = tmp_path / "incomplete.json"
+        path.write_text(content, encoding="utf-8")
+
+        with pytest.raises(InvalidFlowFileError, match="not a NiFi flow"):
+            load_flow_file(path)
+
     def test_rejects_invalid_json(self, tmp_path: Path) -> None:
         path = tmp_path / "broken.json"
         path.write_text('{"flowContents": ', encoding="utf-8")

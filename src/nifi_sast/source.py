@@ -83,6 +83,16 @@ def load_flow_file(path: Path) -> FlowFile:
         data = json.loads(text)
     except json.JSONDecodeError as error:
         raise InvalidFlowFileError(f"{path}: not valid JSON: {error}") from error
+    if _is_registered_only(data):
+        data = {**data, "flowContents": {}}
     if not isinstance(data, dict) or not isinstance(data.get("flowContents"), dict):
         raise InvalidFlowFileError(f"{path}: not a NiFi flow (no 'flowContents' object)")
     return FlowFile(path=path, data=data, lines=LineIndex.from_text(text))
+
+
+def _is_registered_only(data: Any) -> bool:
+    """Whether a Git registry client registered the flow but has not saved a version (ADR 0006)."""
+    if not isinstance(data, dict) or "flowContents" in data or "snapshotMetadata" in data:
+        return False
+    flow = data.get("flow")
+    return isinstance(flow, dict) and flow.get("versionCount") == 0

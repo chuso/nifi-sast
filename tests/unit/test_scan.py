@@ -10,6 +10,7 @@ from nifi_sast.scan import discover_flow_files, scan
 
 ENC01 = Path(__file__).parents[1] / "flows" / "ENC-01"
 EXEC01 = Path(__file__).parents[1] / "flows" / "EXEC-01"
+FORMATS = Path(__file__).parents[1] / "formats"
 NOTIFY_LOGISTICS = "ae69194f-4d3f-3d76-b681-b4ebffa3fbfd"
 
 
@@ -57,6 +58,14 @@ class TestScan:
 
         with pytest.raises(InvalidFlowFileError):
             scan([tmp_path], Config())
+
+    def test_flow_registered_without_a_version_has_no_findings(self) -> None:
+        path = FORMATS / "git-snapshot-registered.json"
+
+        report = scan([path], Config())
+
+        assert report.files == [path]
+        assert report.results == []
 
     def test_silenced_findings_are_kept_but_marked(self) -> None:
         silence = Silence(
