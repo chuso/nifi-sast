@@ -1,6 +1,6 @@
 import pytest
 
-from nifi_sast.urls import has_password, redact
+from nifi_sast.urls import has_password, is_loopback, redact
 
 
 @pytest.mark.parametrize(
@@ -44,3 +44,39 @@ def test_redacts_passwords_and_queries() -> None:
 
 def test_long_text_without_urls_is_fast() -> None:
     assert not has_password("a" * 1_000_000)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://localhost",
+        "http://LOCALHOST:8080/path",
+        "http://localhost?query=1",
+        "http://localhost:${port}/path",
+        "http://user:${password}@localhost/path",
+        "http://127.0.0.1:8080",
+        "http://127.0.1.1/path",
+        "http://[::1]:8080/path",
+    ],
+)
+def test_recognises_the_same_machine(url: str) -> None:
+    assert is_loopback(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://localhost.example.invalid/path",
+        "http://localhost@example.invalid/path",
+        "http://localhost:80@example.invalid/path",
+        "http://localhost${suffix}/path",
+        "http://127.0.0.1.example.invalid",
+        "http://example.invalid/http://localhost",
+        "http://example.invalid?next=localhost",
+        "http://host.docker.internal:8080",
+        "http://0.0.0.0:8080",
+        "http://${host}/path",
+    ],
+)
+def test_other_hosts_are_not_the_same_machine(url: str) -> None:
+    assert not is_loopback(url)

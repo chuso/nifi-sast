@@ -12,3 +12,4 @@ Downloaded from NiFi with *Download flow definition*.
 | `http-url-partial-parameter` | Check stock | `#{warehouse_base_url}/stock`, with `warehouse_base_url` = `http://warehouse.example.invalid/api` | ENC-01 reports "Check stock" |
 | `control-https-url-literal` | Publish report | `https://reports.example.invalid/api` | No findings |
 | `control-https-url-parameter` | Send invoice | `#{billing_url}` = `https://billing.example.invalid/api` | No findings |
+| `control-localhost` | Convert document | `http://localhost:3000/convert` | No findings: the data does not leave the machine |

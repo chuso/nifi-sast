@@ -9,6 +9,7 @@ Changes that matter to users of `nifi-sast`. The format is based on
 
 ### Fixed
 
+- ENC-01 no longer reports `http://` URLs of the machine itself, such as `http://localhost:8080`.
 - Flows exported from NiFi versions before 2.7 are analysed correctly. NiFi has renamed properties
   such as `putsql-sql-statement`, now `SQL Statement`, and the old names were not recognised, which
   caused missed findings and false positives. Reports show the current name. An entry that

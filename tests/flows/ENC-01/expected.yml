@@ -15,3 +15,4 @@ cases:
       property: HTTP URL
   control-https-url-literal: []
   control-https-url-parameter: []
+  control-localhost: []
