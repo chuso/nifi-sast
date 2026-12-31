@@ -49,6 +49,11 @@ to the same server. The server ends at the first `/`, `?` or `#` after it. Until
 change it, as in `https://host${path}`, where `path` can be `.other.com`. An attribute that is not
 external and a parameter without a known value are assumed not to contain the end of the server.
 
+The URL can also be prepared in an attribute, as in `url = https://host/${id}`. Then the attribute is
+followed with a mark: its external data is after the server. `${url}` is not reported, and neither is
+a copy of it. If a function is applied to it, the mark is not taken into account, because the result
+can be only the external part.
+
 **What makes data safe.** Expression Language functions whose result is a number, a date or a
 boolean, and being only the condition of an `ifElse`. Also `RouteOnAttribute`, if the FlowFiles of
 the relationship can only have fixed values in the attribute: it is compared with `equals` or `in`,
@@ -87,6 +92,9 @@ relationship.
   server.
 - `#{base_url}${path}` is reported if the value of the parameter is not known, even if it ends with
   a slash.
+- An attribute with a path, such as `path = /orders/${id}`, does not have a server and is not marked,
+  so `https://host${path}` is reported. After `https://` it would be the server: the HTTP client
+  ignores the additional slash.
 - A number is not reported in any rule, but it can be the port of a URL, or a whole IP address.
 - INJ-04 only checks `InvokeHTTP`. Other clients can also take the server from an attribute, such as
   `FetchSFTP`, `PutEmail` or `PutSQS`.

@@ -15,3 +15,4 @@ receive the data: they have no *SSL Context Service*.
 | `control-server-in-parameter` | In the path, after a server that is in a NiFi parameter | No findings |
 | `control-fixed-server` | In the path, after a server in an attribute with a fixed value | No findings |
 | `control-allowed-values` | In the name of the server, after `RouteOnAttribute` checks that it is one of two values | No findings |
+| `control-url-in-attribute` | In the query of a URL that `UpdateAttribute` writes to an attribute | No findings |
