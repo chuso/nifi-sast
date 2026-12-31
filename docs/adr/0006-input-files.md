@@ -19,6 +19,8 @@ NiFi 1 differs in components and properties and is not covered by test flows.
   hidden directories as NiFi's Git clients do by default.
 - A file that is not valid JSON or does not have the structure of a flow is an error (exit code
   2), never silently skipped: a flow that cannot be analysed must not pass as clean.
+- A UTF-8 byte order mark at the start of a file is ignored. NiFi does not write it, but some
+  editors and tools add it when they save the file, mainly on Windows.
 - A flow that is registered but has no version yet is an empty flow, not an error: it has nothing
   to analyse. It is recognised by a `versionCount` of 0 and the absence of both `flowContents` and
   `snapshotMetadata`, which every saved version has. Any other file without contents is an error.

@@ -56,6 +56,15 @@ class TestLoadFlowFile:
 
         assert flow_file.data["flowContents"] == {}
 
+    def test_ignores_byte_order_mark(self, tmp_path: Path) -> None:
+        path = tmp_path / "flow.json"
+        path.write_text('{\n  "flowContents": {}\n}', encoding="utf-8-sig")
+
+        flow_file = load_flow_file(path)
+
+        assert flow_file.data == {"flowContents": {}}
+        assert flow_file.lines.line_of(("flowContents",)) == 2
+
     @pytest.mark.parametrize(
         "content",
         [

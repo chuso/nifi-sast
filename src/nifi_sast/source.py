@@ -76,7 +76,7 @@ class FlowFile:
 def load_flow_file(path: Path) -> FlowFile:
     """Read a flow file, either a downloaded flow definition or a Git registry snapshot."""
     try:
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as error:
         raise InvalidFlowFileError(f"{path}: cannot be read: {error}") from error
     try:
