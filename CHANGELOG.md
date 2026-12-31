@@ -9,6 +9,8 @@ Changes that matter to users of `nifi-sast`. The format is based on
 
 ### Fixed
 
+- Flow files that start with a UTF-8 byte order mark are analysed. They were rejected as invalid
+  JSON.
 - INJ-04 no longer reports a URL that is prepared in an attribute, if the external data is after the
   server, as in `https://example.com/${id}`.
 - ENC-01 no longer reports `http://` URLs of the machine itself, such as `http://localhost:8080`.
